@@ -72,5 +72,6 @@ const websiteSchema = JSON.stringify({
       <nav aria-label="Footer navigation"><a href="/tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav>
     </div>
   </footer>
+  {INDEXABLE && !noindex && <script is:inline defer src="/optional-analytics.js"></script>}
 </body>
 </html>
