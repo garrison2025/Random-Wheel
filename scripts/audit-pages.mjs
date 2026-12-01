@@ -144,12 +144,12 @@ for (const route of all) {
 
 
   // GEO entities must describe visible user-facing content, not invented
-  // ratings or promises of an AI citation. Only the eight launch tool pages qualify.
+  // ratings or promises of an AI citation. Only the ten approved tool pages qualify.
   const geoToolRoutes=[
     '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
     '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
     '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-    '/random-number-wheel/1-100/'
+    '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
   ];
   const isGeoTool=geoToolRoutes.includes(route);
   const jsonLd=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
