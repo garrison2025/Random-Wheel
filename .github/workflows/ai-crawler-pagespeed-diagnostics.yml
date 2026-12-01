@@ -1,6 +1,8 @@
 name: AI crawler and PageSpeed diagnostics
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 3 1 * *'
   push:
     branches: [main]
 concurrency:

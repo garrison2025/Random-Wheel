@@ -144,12 +144,12 @@ for (const route of all) {
 
 
   // GEO entities must describe visible user-facing content, not invented
-  // ratings or promises of an AI citation. Only the eight launch tool pages qualify.
+  // ratings or promises of an AI citation. Only the ten approved tool pages qualify.
   const geoToolRoutes=[
     '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
     '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
     '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-    '/random-number-wheel/1-100/'
+    '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
   ];
   const isGeoTool=geoToolRoutes.includes(route);
   const jsonLd=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
@@ -263,9 +263,8 @@ if (!existsSync(robotsFile)) fail('ROBOTS', 'Missing robots.txt');
 if (!existsSync(llmsFile)) fail('LLMS', 'Optional AI-oriented tool directory not emitted');
 else{
   const directory=read(llmsFile);
-  if(!directory.includes('https://numberspinner.com/about/')
-    || !directory.includes('https://numberspinner.com/random-number-wheel/1-100/')
-    || directory.includes('/random-number-wheel/1-7/'))
+  const urls=[...directory.matchAll(/\]\((https:\/\/numberspinner\.com\/[^)]*)\)/g)].map(m=>m[1]);
+  if(urls.length!==approved.length || new Set(urls).size!==urls.length || !approved.every(route=>urls.includes('https://numberspinner.com'+route)))
     fail('LLMS','Tool directory must describe approved pages, without held candidates');
 }
 if (existsSync(sitemapFile)) {
