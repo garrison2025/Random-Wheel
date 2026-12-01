@@ -62,3 +62,10 @@ All **21 tool URLs + 5 supporting URLs** from the source V1.2 plan have code-lev
 **Coverage change:** 86 keyword rows previously mapped to not-yet-built URLs now map to these seven newly implemented candidates. The 55 other not-yet-built rows map to many extra numeric combinations outside the approved 26-page plan (e.g. 1–9, 1–14, 1–12) and should be consolidated or individually validated, not automatically built.
 
 The keyword-coverage worksheet should remain the authoritative per-keyword implementation tracker; this Markdown file deliberately does not expose the raw confidential 898-row report. Engineering build completion and SEO index approval are separate gates.
+
+
+## 2026-12-01 — index and GEO alignment
+
+The preceding sections document historical keyword research, not today's index policy. Current policy: 10 approved tool URLs (home, number pillar, and ranges 1–3, 1–4, 1–5, 1–6, 1–8, 1–20, 1–30, 1–100), five support URLs, and 11 held tool URLs. No new route or keyword expansion was approved. The 1–8 and 1–30 pages already earned index approval through independently useful station assignment and attendance workflows; both now have matching static GEO facts and WebApplication markup. The optional llms.txt directory must match the 15 approved URLs. All other candidates remain noindex pending independent value and Search Console evidence. No new Semrush or SERP measurements are claimed.
+
+Monthly GitHub crawler diagnostics use synthetic user agents, not verified crawler IPs. Google Search and AI features depend on actual accessibility, indexing and useful visible content, not llms.txt or special markup: https://developers.google.com/search/docs/appearance/ai-features and https://developers.google.com/search/docs/fundamentals/ai-optimization-guide. OpenAI search access guidance: https://developers.openai.com/api/docs/bots. Inspect actual verified-bot requests and Search Console/Bing reports separately.
