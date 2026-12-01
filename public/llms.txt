@@ -17,6 +17,7 @@
 - [All tools](https://numberspinner.com/tools/): Select a tool by task.
 - [Methodology](https://numberspinner.com/about/): Browser Web Crypto, unbiased integer draws, weights, repeats and limitations, with code links.
 - [Privacy policy](https://numberspinner.com/privacy/): Local processing, browser storage and link-sharing risks.
+- [Terms of use](https://numberspinner.com/terms/): Usage limitations and responsibilities.
 - [Contact and corrections](https://numberspinner.com/contact/)
 
 This is not an independently audited or certified lottery or regulated prize-drawing service. The visible tool pages take precedence over this directory.
