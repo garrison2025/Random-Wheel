@@ -4,7 +4,7 @@
 ## Interactive tools
 - [Custom Spin the Wheel](https://numberspinner.com/): Enter your own names or choices; optionally adjust weights, remove winners and share configurations.
 - [Random Number Wheel](https://numberspinner.com/random-number-wheel/): Choose a whole-number range, excluded numbers, step, batch size and repetition rule.
-- [Random Number 1–100](https://numberspinner.com/random-number-wheel/1-100/): Instantly generate 1–100 results or animate the same selection.
+- [Random Number 1–100](https://numberspinner.com/random-number-wheel/1-100/): Pick one integer from 1 through 100 inclusive, or draw a batch of up to 100 results with optional no repeats.
 - [Random Number 1–3](https://numberspinner.com/random-number-wheel/1-3/)
 - [Random Number 1–4](https://numberspinner.com/random-number-wheel/1-4/)
 - [Random Number 1–5](https://numberspinner.com/random-number-wheel/1-5/)
