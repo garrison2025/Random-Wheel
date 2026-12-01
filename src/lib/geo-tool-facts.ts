@@ -26,14 +26,27 @@ export function geoToolFacts(kind:GeoTool,max?:number):GeoToolFacts{
       summary:'Choose a starting integer, ending integer and positive step; then pick from the eligible values. Excluded numbers are not drawn.',
       outcome:'Quick Pick gives an immediate number. Spin Wheel uses the same selection method with an animation; large ranges show simplified wheel graphics.',
       methods:'Eligible values receive equal chance on independent draws. Browser Web Crypto randomness and rejection sampling avoid modulo bias.',
-      exclusions:'Choose 1–100 results per draw, optionally without replacement. The eligible range may contain up to 10,000 numbers.',
+      exclusions:'Choose 1–100 results per draw, optionally without replacement. The range may contain up to 10,000 numbers before exclusions.',
       privacy:'Number settings and random picks are processed locally in the browser. Sharing a setup includes its settings in the share link.',
       features:['Custom integer range','Step intervals','Excluded numbers','Instant result or wheel spin','Up to 100 results per draw','No-repeat draws','CSV and TXT export']
     };
   }
-  if(max === undefined || !Number.isSafeInteger(max) || max < 1 || max > 100)throw new RangeError('GEO facts require an approved 1–N range.');
+  if(max === undefined || !Number.isSafeInteger(max) || ![3,4,5,6,8,20,30,100].includes(max))throw new RangeError('GEO facts require an approved 1–N range.');
   const number=max;
-  const noun=number===3?'three-way decisions':number===4?'four-way assignments':number===5?'five-option tasks':number===6?'six-sided-die-style decisions':number===20?'classroom roll calls':'1–100 numbered picks';
+  const noun=number===3?'three-way decisions':number===4?'four-way assignments':number===5?'five-option tasks':number===6?'six-sided-die-style decisions':number===8?'eight-station activities':number===20?'classroom roll calls':number===30?'classroom roll numbers':'1–100 numbered picks';
+  if(number===8 || number===30){
+    const stations=number===8;
+    return {
+      name:stations?'Random Number 1–8 and Team Station Assignment':'Random Number 1–30 and Classroom Roll Call',
+      path:'/random-number-wheel/1-'+number+'/',
+      summary:stations?'Pick an integer from 1 through 8 (inclusive), or assign up to eight distinct team names to unique numbered stations.':'Pick an integer from 1 through 30 (inclusive), or generate a classroom roll-call order that omits absent student numbers.',
+      outcome:stations?'Quick Pick returns one number. The separate Team Station Assignment tool pairs each listed team with a different station and exports the pairings as CSV.':'Quick Pick returns one number. The separate classroom tool shuffles present roll numbers, reveals the next student on demand and exports the full order as CSV.',
+      methods:'With default 1–'+number+' settings and no exclusions, a fresh independent draw gives each number probability 1/'+number+' ('+(100/number).toFixed(2)+'%). The separate activity uses a secure shuffle without replacement.',
+      exclusions:stations?'Remove winners prevents repeats in the number wheel; the station activity accepts up to eight distinct teams and leaves unused stations unassigned. Exclusions or step changes alter the wheel’s eligible pool.':'Remove winners prevents repeats in the number wheel. Enter absent roll numbers in the classroom activity before generating the order. Exclusions or step changes alter the wheel’s eligible pool.',
+      privacy:'The selection and activity processing run in your browser. No account is required; avoid sharing private team or student names in links or public reports.',
+      features:['Preloaded 1–'+number+' range','Browser-secure random selection','Instant pick and animated wheel','Optional no-repeat draws',stations?'Unique team-to-station assignment':'Absent-aware progressive classroom roll call','CSV export']
+    };
+  }
   return {
     name:'Random Number 1–'+number,
     path:'/random-number-wheel/1-'+number+'/',
@@ -51,5 +64,5 @@ export const LAUNCH_GEO_TOOL_PATHS=[
   '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
   '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
   '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-  '/random-number-wheel/1-100/'
+  '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
 ] as const;
