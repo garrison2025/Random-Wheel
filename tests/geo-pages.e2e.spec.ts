@@ -51,6 +51,8 @@ test('tool comparison helps readers choose an actual tool without mobile overflo
   await expect(comparison).toBeVisible();
   await expect(page.getByRole('heading',{name:'Which random picker should you use?'})).toBeVisible();
   await expect(comparison.locator('tbody tr')).toHaveCount(7);
+  await expect(comparison.getByRole('link',{name:'1–8 Team Station Assignment'})).toHaveAttribute('href','/random-number-wheel/1-8/');
+  await expect(comparison.getByRole('link',{name:'1–30 Classroom Roll Call'})).toHaveAttribute('href','/random-number-wheel/1-30/');
   await expect(comparison.getByRole('link',{name:'1–100 Number Picker'}))
     .toHaveAttribute('href','/random-number-wheel/1-100/');
   const dimensions=await page.evaluate(()=>({
@@ -74,4 +76,18 @@ test('homepage presents actionable steps and cites inspectable randomness source
   await expect(page.locator('time[datetime="2026-11-12"]')).toBeVisible();
   await expect(page.getByRole('link',{name:'W3C Web Cryptography specification'}))
     .toHaveAttribute('href','https://www.w3.org/TR/WebCryptoAPI/');
+});
+
+
+test('released activity pages expose their distinct task and correct probabilities in static facts',async({page})=>{
+  for(const [path,task,odds,phrase] of [
+    ['/random-number-wheel/1-8/','stations','1/8 (12.50%)','unique numbered stations'],
+    ['/random-number-wheel/1-30/','attendance','1/30 (3.33%)','absent student numbers']
+  ]){
+    await page.goto(path!);
+    const facts=page.locator('[data-geo-tool]');
+    await expect(facts).toContainText(odds!);
+    await expect(facts).toContainText(phrase!);
+    await expect(page.locator('[data-number-task="'+task+'"]')).toHaveCount(1);
+  }
 });
