@@ -4,7 +4,7 @@ const approved=[
   '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
   '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
   '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-  '/random-number-wheel/1-100/'
+  '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
 ];
 
 test('every launch tool has visible, route-specific answer facts without duplicate schema in preview',async({page})=>{
@@ -36,7 +36,7 @@ test('GEO evidence links lead to the original methodology in human-readable HTML
 });
 
 test('GEO did not expose held candidates as approved tools or change robots policy',async({page})=>{
-  for(const path of ['/random-number-wheel/1-7/','/random-number-wheel/1-30/','/random-letter-wheel/']){
+  for(const path of ['/random-number-wheel/1-7/','/random-number-wheel/1-15/','/random-letter-wheel/']){
     await page.goto(path);
     await expect(page.locator('[data-geo-tool]')).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
@@ -50,7 +50,7 @@ test('tool comparison helps readers choose an actual tool without mobile overflo
   const comparison=page.getByRole('region',{name:'Compare random picker tools'});
   await expect(comparison).toBeVisible();
   await expect(page.getByRole('heading',{name:'Which random picker should you use?'})).toBeVisible();
-  await expect(comparison.locator('tbody tr')).toHaveCount(5);
+  await expect(comparison.locator('tbody tr')).toHaveCount(7);
   await expect(comparison.getByRole('link',{name:'1–100 Number Picker'}))
     .toHaveAttribute('href','/random-number-wheel/1-100/');
   const dimensions=await page.evaluate(()=>({
