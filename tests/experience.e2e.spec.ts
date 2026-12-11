@@ -50,3 +50,50 @@ test('large range quick drawing stays responsive under a conservative lab budget
   expect(result).toBeGreaterThanOrEqual(1);
   expect(result).toBeLessThanOrEqual(10000);
 });
+
+test('mid-spin reduced motion settles the sampled sector exactly once and restores animation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  await page.locator('[data-role=entries]').fill('Alpha\nBeta\nGamma');
+  await page.locator('[data-role=remove]').check();
+  await page.locator('[data-mode=spin]').click();
+  await page.locator('[data-role=speed]').selectOption('fast');
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=result]')).toHaveText('Spinning…');
+  const landing=await page.locator('.wheel-label').first().evaluate(e=>(e.parentElement as HTMLElement).style.transform);
+  const angle=Number(landing.match(/rotate\(([-.\d]+)deg\)/)?.[1]);
+  expect(Number.isFinite(angle)).toBeTruthy();
+  const target=['Alpha','Beta','Gamma'][Math.floor(((360-angle%360)%360)/120)];
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('[data-role=result]')).toHaveText(target!,{timeout:1000});
+  await expect(page.locator('.history-chip')).toHaveCount(1);
+  await expect(page.locator('.winner-spark')).toHaveCount(0);
+  await page.waitForTimeout(1750);
+  await expect(page.locator('.history-chip')).toHaveCount(1);
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('.history-chip')).toHaveCount(2);
+  expect(new Set(await page.locator('.history-chip').allTextContents()).size).toBe(2);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=result]')).toHaveText('Spinning…');
+  const duration=await page.locator('.wheel-label').first().evaluate(e=>getComputedStyle(e.parentElement!).transitionDuration);
+  expect(parseFloat(duration)).toBeGreaterThan(0);
+  await expect(page.locator('.history-chip')).toHaveCount(3,{timeout:3500});
+  expect(new Set(await page.locator('.history-chip').allTextContents()).size).toBe(3);
+});
+
+test('repeat-enabled wheel resumes visual rotation after reduced-motion pick',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await page.locator('[data-role=remove]').uncheck();
+  await page.locator('[data-mode=spin]').click();
+  await page.locator('[data-role=speed]').selectOption('fast');
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('.history-chip')).toHaveCount(1);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=result]')).toHaveText('Spinning…');
+  const duration=await page.locator('.wheel-label').first().evaluate(e=>getComputedStyle(e.parentElement!).transitionDuration);
+  expect(parseFloat(duration)).toBeGreaterThan(0);
+  await expect(page.locator('.history-chip')).toHaveCount(2,{timeout:3500});
+});

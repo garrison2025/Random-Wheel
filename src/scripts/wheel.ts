@@ -47,6 +47,8 @@ function init(root: HTMLElement) {
   let locked=false, rotation=0;
   let sparkTimer:number|undefined;
   let spinTimer:number|undefined;
+  let pendingSpin:((instant:boolean)=>void)|undefined;
+  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   let drawGeneration=0;
   let importRequestId=0; // Only the newest chosen list file may update the wheel.
   let setupImportRequestId=0; // Ignore an older asynchronous JSON setup import.
@@ -79,7 +81,7 @@ function init(root: HTMLElement) {
     sparks?.replaceChildren();
   };
   function celebrate(){
-    if(!sparks || mode!=='spin' || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!sparks || mode!=='spin' || document.hidden || motionPreference.matches)return;
     clearSparks();
     const pieces=document.createDocumentFragment();
     for(let i=0;i<14;i++){
@@ -165,7 +167,7 @@ function init(root: HTMLElement) {
   }
   const reset=(message='New round ready.')=>{
     drawGeneration++;
-    window.clearTimeout(spinTimer);spinTimer=undefined;setBusy(false);
+    window.clearTimeout(spinTimer);spinTimer=undefined;pendingSpin=undefined;setBusy(false);
     pickedIndices=new Set();winningHistory=[];latestDraw=[];
     if(instantCopy)instantCopy.disabled=true;
     if(instantCopyFeedback)instantCopyFeedback.textContent='';
@@ -381,7 +383,7 @@ function init(root: HTMLElement) {
         showWinner(chosen.entry.label,chosen.index);
         return;
       }
-      const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reducedMotion=motionPreference.matches||document.hidden;
       const abstract=active.length>36;
       let landing:number;
       if (abstract) landing=secureIndex(360);
@@ -402,14 +404,20 @@ function init(root: HTMLElement) {
       }
       const current=((rotation%360)+360)%360;
       const delta=(landing-current+360)%360;
+      // A previous reduced-motion draw may have disabled the inline transition.
+      void disc.offsetWidth;applySpinSpeed();
       rotation += (5+secureIndex(3))*360+delta;
       disc.style.transform='rotate('+rotation+'deg)';
       const generation=drawGeneration;
-      spinTimer=window.setTimeout(()=>{
-        if(generation!==drawGeneration)return;
-        spinTimer=undefined;
+      const finish=(instant:boolean)=>{
+        if(generation!==drawGeneration||pendingSpin!==finish)return;
+        pendingSpin=undefined;
+        window.clearTimeout(spinTimer);spinTimer=undefined;
+        if(instant){disc.style.transition='none';disc.style.transform='rotate('+rotation+'deg)';}
         showWinner(chosen.entry.label,chosen.index);
-      },speedMs()+50);
+      };
+      pendingSpin=finish;
+      spinTimer=window.setTimeout(()=>finish(false),speedMs()+50);
     } catch(error){
       setBusy(false);
       status(error instanceof Error?error.message:'Random selection failed.',true);
@@ -439,6 +447,13 @@ function init(root: HTMLElement) {
     updateModeLabels();
     status(mode==='quick'?'Instant result mode selected.':'Animated wheel mode selected.');
   }));
+  // Finish the already sampled result; never draw a different winner on interruption.
+  motionPreference.addEventListener('change',()=>{
+    if(motionPreference.matches){clearSparks();pendingSpin?.(true);}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){clearSparks();pendingSpin?.(true);}
+  });
   pickButton.addEventListener('click',pick);
   get<HTMLButtonElement>(root,'[data-action="instant-pick"]')?.addEventListener('click',()=>{
     if(locked || root.dataset.roundComplete==='true')return;
