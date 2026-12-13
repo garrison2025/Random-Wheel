@@ -3,6 +3,9 @@
  * Run with: npm run audit:live
  * This DOES NOT modify Cloudflare or prove GSC indexing.
  */
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {liveEvidence} from './seo-live-evidence.mjs';
 const ROOT = 'https://numberspinner.com';
 const HOST = 'numberspinner.com';
 const PAGE_ALIAS = 'https://random-wheel-58c.pages.dev';
@@ -18,7 +21,8 @@ const held = [
   '/random-word-wheel/', '/random-letter-wheel/', '/yes-or-no-wheel/',
   ...[2,7,10,15,50,200,1000,10000].map(n=>'/random-number-wheel/1-'+n+'/')
 ];
-const failures=[],checks=[],recommendations=[];
+const failures=[],checks=[],recommendations=[],seoPages=[];
+let sitemapLocations=[],sitemapValid=false,homeRevision=null;
 const report=(label,good,details='',required=true)=>{
   checks.push({label,passed:good,details,required});
   if(!good){
@@ -58,6 +62,16 @@ async function checkPage(path,indexable){
       ? canonicals.length===1&&canonicals[0]===ROOT+path
       : canonicals.length===0,canonicals.join(', '));
     const jsonLd=[...body.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    if(indexable){
+      const p={route:path,http_status:response.status,final_url:response.url};
+      if(response.status===200&&/html/i.test(response.headers.get('content-type')||'')){
+        p.title=body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'';
+        p.description=getMeta(body,'description');p.h1=[...body.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>m[1]);
+        p.canonical=canonicals;p.robots_meta=[robots,xRobots].filter(Boolean);
+        p.schema_count=jsonLd.length;p.schema_sha256=createHash('sha256').update(JSON.stringify(jsonLd.map(m=>m[1]))).digest('hex');
+      }
+      seoPages.push(p);if(path==='/')homeRevision=getMeta(body,'number-spinner-deployment');
+    }
     const schemas=[];
     for(const match of jsonLd){
       try{schemas.push(JSON.parse(match[1]));}
@@ -147,6 +161,7 @@ try{
   const {response,body}=await request(ROOT+'/sitemap.xml');
   const links=[...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   const expected=approved.map(path=>ROOT+path);
+  sitemapLocations=links;sitemapValid=response.status===200&&/<urlset\b/i.test(body)&&links.length===expected.length&&new Set(links).size===links.length&&expected.every(url=>links.includes(url));
   report('Sitemap HTTP',response.status===200,'status '+response.status);
   report('Sitemap whitelist',links.length===expected.length
     && new Set(links).size===links.length&&links.every(url=>expected.includes(url))
@@ -163,4 +178,5 @@ await checkRedirect(PAGE_ALIAS,'Production pages.dev alias');
 console.log(JSON.stringify({origin:ROOT,checks:checks.length,passed:checks.filter(x=>x.passed).length,
   failed:failures.length,failures,
   recommendations:recommendations.length,advisories:recommendations},null,2));
+try{await mkdir('qa-seo-drift',{recursive:true});await writeFile('qa-seo-drift/seo-live.json',JSON.stringify(liveEvidence(ROOT,approved,seoPages,sitemapLocations,{sitemapValid,failures,expectedRevision:process.env.GITHUB_SHA||null,homeRevision}),null,2)+'\n');}catch(e){console.warn('SEO evidence NOT_RUN: '+e.message);}
 if(failures.length)process.exitCode=1;

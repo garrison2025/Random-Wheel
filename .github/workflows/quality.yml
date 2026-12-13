@@ -19,7 +19,9 @@ jobs:
       - name: Type and Astro checks
         run: npm run check
       - name: Algorithm tests
-        run: npm test
+        run: |
+          npm test
+          node --test tests/seo-live-evidence.test.mjs
       - name: Static build
         run: npm run build
       - name: Audit route output
