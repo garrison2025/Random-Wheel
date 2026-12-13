@@ -1,0 +1,302 @@
+{
+  "kind": "seo-live",
+  "production": "https://numberspinner.com",
+  "status": "PASS",
+  "pages": [
+    {
+      "route": "/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/",
+      "title": "Spin the Wheel: Free Random Name &amp; Choice Picker | Number Spinner",
+      "description": "Spin a free custom wheel to pick a name or make a choice. Paste up to 100 entries, set weights, and remove winners for a draw without repeats.",
+      "h1": [
+        "Spin the wheel.<br><span class=\"highlight\">Settle anything.</span>"
+      ],
+      "canonical": [
+        "https://numberspinner.com/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "737dd0a6a2aa8b71f0431af049d62972734797f7043848a66a971c53ccd280fb",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-5/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-5/",
+      "title": "Pick a Number 1–5 – Instant Picker &amp; Wheel | Number Spinner",
+      "description": "Pick a random number from 1 to 5 or spin a five-section wheel. Use no-repeat draws to assign five numbered tasks once each.",
+      "h1": [
+        "Pick a Number from 1 to 5"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-5/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "c6e093bb5f14426dd6c498e2e2fe70099d3a4f3ab0d4d27d9ba8141a88f1946c",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/",
+      "title": "Random Number Wheel – Custom Range Spinner | Number Spinner",
+      "description": "Spin a random number wheel or pick instantly from a custom range. Set a step, exclude numbers, and draw up to 100 results with optional no repeats.",
+      "h1": [
+        "Random Number Wheel"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "e32e8e9632c02c213672354acf663c91cf986fb3b605572e3df51971b84c3b97",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-3/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-3/",
+      "title": "Pick a Number 1–3 – Quick Pick or Wheel | Number Spinner",
+      "description": "Pick 1, 2 or 3 instantly, or spin a three-section wheel. Turn on Remove winners to assign three unique turn numbers.",
+      "h1": [
+        "Pick a Number from 1 to 3"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-3/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "4626d1995fe8ea678841baabf7e7c9e3789bbb1a3ecd763435c2b28921e7c3c1",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-4/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-4/",
+      "title": "Number Randomizer 1–4 – Four-Choice Wheel | Number Spinner",
+      "description": "Randomize the numbers 1 to 4 instantly or spin a four-section wheel. Exclude an unused station or draw four different numbers to assign groups.",
+      "h1": [
+        "Number Randomizer 1 to 4"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-4/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "74f2ba31f91fc64034349eb6a3a04bc2ee26cc4b637aa796c8dfed52f69949d7",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-100/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-100/",
+      "title": "Random Number Generator 1–100 – Instant Pick | Number Spinner",
+      "description": "Generate a random number from 1 to 100 instantly. Draw a batch with or without repeats, exclude unavailable numbers, or switch to a visual wheel.",
+      "h1": [
+        "Random Number Generator 1 to 100"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-100/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "d77f95777e9da7f19fb1b924e5561c462ca6ed3fff62ff88881a31ea3fe9956e",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-6/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-6/",
+      "title": "Random Number Generator 1–6 – Six-Sided Wheel | Number Spinner",
+      "description": "Generate a number from 1 to 6 like rolling a six-sided die. Keep repeats on for independent rolls, or turn them off to assign six unique positions.",
+      "h1": [
+        "Random Number 1 to 6"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-6/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "3b7670e6e0c7fc19f63cc40e8ca806b62d4f38287f9de60f59da998b31320a21",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-8/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-8/",
+      "title": "Random Number Wheel 1–8 – Team Stations | Number Spinner",
+      "description": "Pick a number from 1 to 8, or assign up to eight teams to different stations. Copy the team assignments or download them as a CSV.",
+      "h1": [
+        "Random Number Wheel 1 to 8"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-8/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "609d1f389c7e7c5bad1086c26bb247f3a3a9e7eabf121a3e95f829d119b56526",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-30/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-30/",
+      "title": "Random Number Picker 1–30 – Classroom Roll Call | Number Spinner",
+      "description": "Pick a number from 1 to 30, or mark absences and call each present student once in random order. Track progress, undo calls and export CSV.",
+      "h1": [
+        "Random Number Picker 1 to 30"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-30/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "1ecb38fcc67a0fa0f2760e1f16e4d8bcc33cd5b751e0548b2c3a4a6411eb983a",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/random-number-wheel/1-20/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/random-number-wheel/1-20/",
+      "title": "Random Number Picker 1–20 – Classroom Draws | Number Spinner",
+      "description": "Draw from numbers 1 to 20, skip absent student numbers, and pick without repeats. Use Quick Pick for class turns or spin the wheel.",
+      "h1": [
+        "Random Number 1 to 20"
+      ],
+      "canonical": [
+        "https://numberspinner.com/random-number-wheel/1-20/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 2,
+      "schema_sha256": "e9b4b06fcc0c9f18d95e393e226e2ce705ccc1860489170812fa11e2040f2a92",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/about/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/about/",
+      "title": "How Our Random Picks Work | Number Spinner",
+      "description": "How Number Spinner uses browser Web Crypto, unbiased integer sampling, optional weights and no-repeat draws; learn the limits and inspect source code.",
+      "h1": [
+        "How Number Spinner works"
+      ],
+      "canonical": [
+        "https://numberspinner.com/about/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 1,
+      "schema_sha256": "0b1009e1c3db6ccd8a33932fec2ccbc5bf68c673d0cb15c91044a43765e8e5ef",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/terms/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/terms/",
+      "title": "Terms of Use | Number Spinner",
+      "description": "Terms of use for free Number Spinner random spinner and number generator tools.",
+      "h1": [
+        "Terms of Use"
+      ],
+      "canonical": [
+        "https://numberspinner.com/terms/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 0,
+      "schema_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/contact/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/contact/",
+      "title": "Contact and Bug Reports | Number Spinner",
+      "description": "Contact Number Spinner by email to report bugs or suggest improvements for our free random wheel and number picker.",
+      "h1": [
+        "Help us make every pick better."
+      ],
+      "canonical": [
+        "https://numberspinner.com/contact/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 0,
+      "schema_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/tools/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/tools/",
+      "title": "Random Picker Tools Directory | Number Spinner",
+      "description": "Find the right random picker for your task. Browse custom name wheels, preset number ranges, letter and word pickers, and classroom roll call tools.",
+      "h1": [
+        "Free Random Wheel & Number Picker Tools"
+      ],
+      "canonical": [
+        "https://numberspinner.com/tools/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 0,
+      "schema_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/privacy/",
+      "http_status": 200,
+      "final_url": "https://numberspinner.com/privacy/",
+      "title": "Privacy Policy | Number Spinner",
+      "description": "Number Spinner privacy practices: browser-local random selection, optional local storage, link sharing and future advertising disclosures.",
+      "h1": [
+        "Privacy Policy"
+      ],
+      "canonical": [
+        "https://numberspinner.com/privacy/"
+      ],
+      "robots_meta": [
+        "index, follow, max-image-preview:large"
+      ],
+      "schema_count": 0,
+      "schema_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "sitemap_listed": true
+    }
+  ],
+  "scope": "Existing full approved-route HTTP audit; homepage revision marker; held routes excluded; not actual indexing",
+  "provenance": {
+    "run_id": 49078806428,
+    "artifact_id": 16661716440,
+    "artifact_entry": "qa-seo-drift/seo-live.json",
+    "source_sha256": "1cc5d97de280a04c5051c64ab95c857a1c88c1404061c29901ceb4bbe36cc351",
+    "source_commit": "1d8216d8a02b44b5d463595e550c26ef3cdf476c",
+    "verified_on": "2026-12-13",
+    "source_url": "https://github.com/garrison2025/Random-Wheel/actions/runs/49078806428"
+  }
+}
