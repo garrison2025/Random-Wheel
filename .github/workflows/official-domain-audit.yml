@@ -35,10 +35,20 @@ jobs:
         run: |
           set -euo pipefail
           npm run audit:live 2>&1 | tee official-domain-audit.log
+      - name: Compare accepted SEO evidence (advisory)
+        if: always()
+        run: |
+          if [ -f tests/seo-baseline.live.json ] && [ -f qa-seo-drift/seo-live.json ]; then
+            python3 tools/seo_drift.py --baseline tests/seo-baseline.live.json --current qa-seo-drift/seo-live.json --output qa-seo-drift/seo-drift.json || echo '::warning::SEO drift comparison unavailable'
+          else
+            echo 'SEO drift NOT_RUN: no accepted baseline or current evidence'
+          fi
       - name: Archive pass/fail details for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: official-domain-audit-report
-          path: official-domain-audit.log
+          path: |
+            official-domain-audit.log
+            qa-seo-drift/
           if-no-files-found: warn
