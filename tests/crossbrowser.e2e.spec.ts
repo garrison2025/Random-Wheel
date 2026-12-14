@@ -127,3 +127,42 @@ for (const motion of ['no-preference','reduce'] as const) {
     await expect(page.locator('[data-role="history"] .history-chip')).toHaveText(['A','C']);
   });
 }
+
+
+test('recoloring a no-repeat winning frame retains the selected sector and next pool',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>Object.defineProperty(window.crypto,'getRandomValues',{configurable:true,value:(b:Uint32Array)=>{b.fill(2);return b}}));
+  await page.goto('/');
+  const entries=page.locator('[data-role=entries]'),disc=page.locator('[data-role=wheel-disc]');
+  await entries.fill('A\nB\nC');await entries.dispatchEvent('change');
+  await page.locator('[data-role=remove]').check();await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=result]')).toHaveText('C');
+  const transform=await disc.evaluate(el=>(el as HTMLElement).style.transform);
+  const before=await disc.evaluate(el=>(el as HTMLElement).style.background);
+  await page.locator('[data-palette=ocean]').click();
+  await expect(disc.locator('.wheel-label')).toHaveText(['A','B','C']);
+  expect(await disc.evaluate(el=>(el as HTMLElement).style.transform)).toBe(transform);
+  expect(await disc.evaluate(el=>(el as HTMLElement).style.background)).not.toBe(before);
+  await expect(page.locator('[data-role=candidate-count]')).toContainText('2 choices remaining');
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=result]')).toHaveText('A');
+});
+
+test('abstract wheel retains decorative-display warning after invalid draft recovery',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+  const entries=page.locator('[data-role=entries]');const original=Array.from({length:40},(_,i)=>'Entry '+i).join('\n');
+  await entries.fill(original);await entries.dispatchEvent('change');await page.locator('[data-role=remove]').check();await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=wheel-overlay]')).toContainText('decorative display only');
+  await entries.fill('');await entries.dispatchEvent('change');await entries.fill(original);await entries.dispatchEvent('change');
+  await expect(page.locator('[data-role=wheel-overlay]')).toContainText('decorative display only');
+  await expect(page.locator('[data-role=candidate-count]')).toContainText('39 choices remaining');
+});
+
+test('Yes/No no-repeat status reflects remaining answers in both languages',async({page})=>{
+  for(const [path,phrase,empty] of [['/yes-or-no-wheel/','Without replacement.','Reset to play again.'],['/de/ja-nein-generator/','Ohne Wiederholung.','Starte eine neue Runde.']]){
+    await page.goto(path!);await page.locator('[data-mode=quick]').click();await page.locator('[data-role=remove]').check();
+    await expect(page.locator('[data-role=round-status]')).toContainText(phrase!);
+    await page.locator('[data-action=pick]').click();await expect(page.locator('[data-role=round-status]')).toContainText(phrase!);
+    await page.locator('[data-action=pick]').click();await expect(page.locator('[data-role=round-status]')).toContainText(empty!);
+  }
+});

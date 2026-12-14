@@ -149,12 +149,12 @@ for (const route of all) {
 
 
   // GEO entities must describe visible user-facing content, not invented
-  // ratings or promises of an AI citation. Only the ten approved tool pages qualify.
+  // ratings or promises of an AI citation. Only the thirteen approved tool pages qualify.
   const geoToolRoutes=[
     '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
     '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
     '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-    '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
+    '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/', '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
   ];
   const isGeoTool=geoToolRoutes.includes(route);
   const jsonLd=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
@@ -177,6 +177,7 @@ for (const route of all) {
         const app=applications[0];
         if(app.url!==site+route || !app.name || !html.includes(app.name)
           || typeof app.description!=='string' || !app.description.trim()
+          || app.inLanguage!==(route.startsWith('/de/')?'de':'en')
           || app.isAccessibleForFree!==true || app.applicationCategory!=='UtilitiesApplication'
           || app.sameAs!=='https://github.com/garrison2025/Random-Wheel'
           || app.maintainer?.name!=='Number Spinner'

@@ -32,7 +32,7 @@ async function verifyNavigation(page:Page,path:string,width:number){
   for(const link of await menu.all())await usable(link,width);
   await usable(choice,width);
 }
-test('German routes have consistent navigation, localized workbench, and usable language entry at desktop and mobile widths',async({page})=>{
+test('German routes have consistent navigation, localized workbench, and usable language entry at desktop and mobile widths',async({page},testInfo)=>{
   test.setTimeout(90000);
   for(const width of [320,390,430,768,900,1440]){
     await page.setViewportSize({width,height:900});
@@ -41,7 +41,7 @@ test('German routes have consistent navigation, localized workbench, and usable 
       await expect(page.locator('html')).toHaveAttribute('lang','de');
       await expect(page.locator('h1')).toHaveCount(1);
       await verifyNavigation(page,path,width);
-      if(width===390||width===1440)await page.screenshot({path:'test-results/de-nav-'+(path==='/de/'?'home':path.split('/')[2])+'-'+width+'.png',animations:'disabled'});
+      if(width===390||width===1440)await page.screenshot({path:testInfo.outputPath('de-nav-'+(path==='/de/'?'home':path.split('/')[2])+'-'+width+'.png'),animations:'disabled'});
       await expect(page.locator('[data-wheel-app]')).toHaveAttribute('data-locale','de');
       await expect(page.locator('[data-action=pick]')).toContainText('Rad drehen');
     }
@@ -72,7 +72,7 @@ test('German yes/no results, question and round status are localized while stabl
   await page.locator('[data-mode=quick]').click();
   await page.locator('[data-action=pick]').click();
   await expect(page.locator('[data-role=result]')).toHaveText(/^(Ja|Nein)$/);
-  await expect(page.locator('[data-role=round-status]')).toContainText('1 Ziehungen');
+  await expect(page.locator('[data-role=round-status]')).toContainText('1 Ziehung');
   const tally=await page.locator('[data-tally]').allTextContents();
   expect(tally.reduce((sum,n)=>sum+Number(n),0)).toBe(1);
   await page.locator('[data-role=decision-mode]').selectOption('yesnomaybe');

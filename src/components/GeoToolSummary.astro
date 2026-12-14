@@ -4,10 +4,12 @@ import {geoToolFacts,type GeoTool} from '../lib/geo-tool-facts';
 interface Props {kind:GeoTool; max?:number}
 const {kind,max}=Astro.props;
 const facts=geoToolFacts(kind,max);
+const de=facts.path.startsWith('/de/');
 const schema=JSON.stringify({
   '@context':'https://schema.org',
   '@type':'WebApplication',
   name:facts.name,
+  inLanguage:de?'de':'en',
   url:DOMAIN+facts.path,
   description:facts.summary,
   applicationCategory:'UtilitiesApplication',
@@ -22,16 +24,16 @@ const id='geo-quick-facts-'+(max||kind);
 <section class="geo-tool-summary" aria-labelledby={id} data-geo-tool={facts.path}>
   <div class="container">
     <div class="geo-tool-summary-inner">
-      <span class="geo-fact-kicker">TOOL FACTS</span>
-      <h2 id={id}>At a glance: {facts.name}</h2>
+      <span class="geo-fact-kicker">{de?'AUF EINEN BLICK':'TOOL FACTS'}</span>
+      <h2 id={id}>{de?'Kurz erklärt:':'At a glance:'} {facts.name}</h2>
       <p class="geo-answer">{facts.summary}</p>
       <dl class="geo-fact-list">
-        <div><dt>What you get</dt><dd>{facts.outcome}</dd></div>
-        <div><dt>How the draw works</dt><dd>{facts.methods}</dd></div>
-        <div><dt>Repeats and exclusions</dt><dd>{facts.exclusions}</dd></div>
-        <div><dt>Privacy and sharing</dt><dd>{facts.privacy}</dd></div>
+        <div><dt>{de?'Ergebnis':'What you get'}</dt><dd>{facts.outcome}</dd></div>
+        <div><dt>{de?'So funktioniert die Ziehung':'How the draw works'}</dt><dd>{facts.methods}</dd></div>
+        <div><dt>{de?'Wiederholungen und Ausschlüsse':'Repeats and exclusions'}</dt><dd>{facts.exclusions}</dd></div>
+        <div><dt>{de?'Datenschutz und Freigabe':'Privacy and sharing'}</dt><dd>{facts.privacy}</dd></div>
       </dl>
-      <p class="geo-trust-link">See <a href="/about/#how-results-are-generated">how Number Spinner generates results</a>, including technical limitations and the public source code. General-purpose use only; not a certified drawing service.</p>
+      <p class="geo-trust-link">{de?<><a href="/about/#how-results-are-generated" lang="en">Technische Methode (Englisch)</a> mit Quellcode und Grenzen. Für alltägliche Entscheidungen, kein zertifiziertes Losverfahren.</>:<>See <a href="/about/#how-results-are-generated">how Number Spinner generates results</a>, including technical limitations and the public source code. General-purpose use only; not a certified drawing service.</>}</p>
     </div>
   </div>
 </section>

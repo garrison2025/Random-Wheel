@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Type and Astro checks
         run: npm run check
       - name: Algorithm tests
@@ -33,7 +33,7 @@ jobs:
         env:
           PUBLIC_SITE_URL: https://numberspinner.com
           PUBLIC_INDEXABLE: 'true'
-      - name: Verify official-domain canonical and 13-route sitemap
+      - name: Verify official-domain canonical and approved sitemap
         run: npm run seo:audit
         env:
           PUBLIC_SITE_URL: https://numberspinner.com
@@ -64,14 +64,14 @@ jobs:
         run: npm run test:e2e
       - name: Upload visual review screenshots
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: visual-review
           path: test-results/
           if-no-files-found: ignore
       - name: Archive Playwright results on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-failure-report
           path: |

@@ -53,6 +53,13 @@ async function checkPage(path,indexable){
   try{
     const {response,body}=await request(ROOT+path);
     const xRobots=response.headers.get('x-robots-tag')||'';
+    if(path==='/'||path==='/de/'){
+      report(label+' nosniff',response.headers.get('x-content-type-options')?.toLowerCase()==='nosniff');
+      report(label+' referrer policy',response.headers.get('referrer-policy')?.includes('strict-origin-when-cross-origin')===true);
+      report(label+' permissions policy',['camera=()','microphone=()','geolocation=()'].every(v=>(response.headers.get('permissions-policy')||'').includes(v)));
+      report(label+' no external Google Fonts',!body.includes('fonts.googleapis.com')&&!body.includes('fonts.gstatic.com'));
+    }
+    if(path==='/privacy/')report(label+' accurate Cloudflare beacon and local font disclosure',body.includes('Cloudflare Web Analytics')&&body.includes('Visual fonts are served as static files'));
     const robots=getMeta(body,'robots').toLowerCase();
     const canonicals=getCanonical(body);
     const navProblems=navigationProblems(body,path);
@@ -99,7 +106,7 @@ async function checkPage(path,indexable){
       '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
       '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
       '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-      '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
+      '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/', '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
     ]);
     if(geoToolPaths.has(path)){
       const app=applications[0];
@@ -109,6 +116,7 @@ async function checkPage(path,indexable){
         && app?.url===ROOT+path
         && typeof app?.name==='string' && body.includes(app.name)
         && typeof app?.description==='string' && app.description.length>50
+        && app.inLanguage===(path.startsWith('/de/')?'de':'en')
         && app.isAccessibleForFree===true
         && app.applicationCategory==='UtilitiesApplication'
         && app.sameAs==='https://github.com/garrison2025/Random-Wheel'

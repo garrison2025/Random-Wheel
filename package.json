@@ -13,16 +13,18 @@
     "test:e2e": "playwright test",
     "seo:audit": "node scripts/audit-pages.mjs",
     "audit:live": "node scripts/audit-live.mjs",
-    "postbuild": "node scripts/audit-pages.mjs && node scripts/audit-candidate-gates.mjs"
+    "postbuild": "node scripts/copy-font-licenses.mjs && node scripts/audit-pages.mjs && node scripts/audit-candidate-gates.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "astro": "^5.16.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.4",
     "@playwright/test": "^1.56.0",
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
   }
 }

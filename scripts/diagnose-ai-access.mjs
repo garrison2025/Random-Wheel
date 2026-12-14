@@ -14,7 +14,7 @@ const agents=[
   ['Bingbot','Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'],
   ['ChatGPT-User','Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)']
 ];
-const routes=['/','/random-number-wheel/','/random-number-wheel/1-100/','/random-number-wheel/1-8/','/random-number-wheel/1-30/','/about/','/robots.txt','/sitemap.xml'];
+const routes=['/','/random-number-wheel/','/random-number-wheel/1-100/','/random-number-wheel/1-8/','/random-number-wheel/1-30/','/about/','/de/','/de/ja-nein-generator/','/de/namensrad/','/robots.txt','/sitemap.xml'];
 async function check(path,agent){
   const url=origin+path;
   try{

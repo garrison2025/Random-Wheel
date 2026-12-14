@@ -5,8 +5,8 @@ export default defineConfig({
   use:{baseURL:'http://127.0.0.1:4321',trace:'retain-on-failure'},
   projects:[
     {name:'chromium',use:{...devices['Desktop Chrome']}},
-    {name:'firefox',testMatch:'**/crossbrowser.e2e.spec.ts',use:{...devices['Desktop Firefox']}},
-    {name:'webkit',testMatch:'**/crossbrowser.e2e.spec.ts',use:{...devices['Desktop Safari']}}
+    {name:'firefox',testMatch:['**/crossbrowser.e2e.spec.ts','**/german-localization.e2e.spec.ts'],use:{...devices['Desktop Firefox']}},
+    {name:'webkit',testMatch:['**/crossbrowser.e2e.spec.ts','**/german-localization.e2e.spec.ts'],use:{...devices['Desktop Safari']}}
   ],
   webServer:{command:'npm run dev -- --port 4321',url:'http://127.0.0.1:4321',reuseExistingServer:!process.env.CI,timeout:90000},
 });

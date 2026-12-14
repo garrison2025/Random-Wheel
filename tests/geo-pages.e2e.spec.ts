@@ -91,3 +91,15 @@ test('released activity pages expose their distinct task and correct probabiliti
     await expect(page.locator('[data-number-task="'+task+'"]')).toHaveCount(1);
   }
 });
+
+
+test('German approved tools expose localized facts and source links without preview schema',async({page})=>{
+  for(const path of ['/de/','/de/ja-nein-generator/','/de/namensrad/']){
+    await page.goto(path);const facts=page.locator('[data-geo-tool]');
+    await expect(facts).toHaveAttribute('data-geo-tool',path);
+    await expect(facts.getByRole('heading')).toContainText('Kurz erklärt:');
+    await expect(facts.locator('dt')).toHaveText(['Ergebnis','So funktioniert die Ziehung','Wiederholungen und Ausschlüsse','Datenschutz und Freigabe']);
+    await expect(facts.locator('a[href="/about/#how-results-are-generated"]')).toHaveAttribute('lang','en');
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  }
+});

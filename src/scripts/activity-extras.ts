@@ -72,8 +72,11 @@ function initYesNo(root:HTMLElement){
           : 'Three draws complete: '+decision.winner+' received the most votes. Reset to play again.';
       picker.disabled=true;
       if(center)center.disabled=true;
+    }else if(remove?.checked){
+      const remaining=Math.max(0,(optionMode==='yesno'?2:3)-total);
+      round.textContent=de?`${total} ${total===1?'Ziehung':'Ziehungen'} · ${remaining} ${remaining===1?'Antwort verfügbar':'Antworten verfügbar'}. ${remaining?'Ohne Wiederholung.':'Starte eine neue Runde.'}`:`${total} ${total===1?'draw':'draws'} · ${remaining} ${remaining===1?'answer':'answers'} remaining. ${remaining?'Without replacement.':'Reset to play again.'}`;
     }else{
-      round.textContent=de?(best.checked?(optionMode==='yesno'?total+' Ziehungen. Die erste Antwort mit zwei Treffern gewinnt.':total+' von 3 Ziehungen. Die häufigste Antwort gewinnt; ein Gleichstand ist möglich.'):total+' Ziehungen in dieser Runde. Die nächste Ziehung ist unabhängig.') : best.checked
+      round.textContent=de?(best.checked?(optionMode==='yesno'?total+' Ziehungen. Die erste Antwort mit zwei Treffern gewinnt.':total+' von 3 Ziehungen. Die häufigste Antwort gewinnt; ein Gleichstand ist möglich.'):total+(total===1?' Ziehung':' Ziehungen')+' in dieser Runde. Die nächste Ziehung ist unabhängig.') : best.checked
         ? optionMode==='yesno'
           ? total+' draw'+(total===1?'':'s')+'. First answer to win two draws wins the best of three.'
           : total+' of 3 draws. The most frequent answer wins; a tie is possible.'

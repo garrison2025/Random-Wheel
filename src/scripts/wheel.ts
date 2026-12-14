@@ -63,6 +63,7 @@ function init(root: HTMLElement) {
   let entries:Entry[]=[];
   let invalidDraft=false; // Invalid editor text pauses draws but must never discard the last valid round.
   let holdLastSpinFrame=false; // Keep the last animated winner sector under the pointer until the next draw.
+  let heldFramePool:ReturnType<typeof activeChoices>|null=null;
   // The applied selection policy must match the pool represented by pickedIndices.
   let appliedRemove=get<HTMLInputElement>(root,'[data-role="remove"]')?.checked ?? false;
   // Number presets must not inherit a custom range saved on a different URL.
@@ -77,7 +78,8 @@ function init(root: HTMLElement) {
     paletteName=name;
     COLORS=PALETTES[name]!;
     root.querySelectorAll<HTMLButtonElement>('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===name)));
-    render();
+    if(holdLastSpinFrame && heldFramePool)paintWheel(heldFramePool);
+    else render();
   }
 
   const status=(message:string,error=false)=>{ feedback.textContent=t(message,error);feedback.classList.toggle('error',error); };
@@ -220,11 +222,14 @@ function init(root: HTMLElement) {
   }
   function render(){
     // Rebuilding the segments replaces the visual frame of the last spin.
-    holdLastSpinFrame=false;
+    holdLastSpinFrame=false;heldFramePool=null;
     const active=activeChoices();
     renderProbabilities();
-    const total=active.reduce((s,a)=>s+a.entry.weight,0);
     counter.textContent=active.length + (de?(active.length===1?' verfügbarer Eintrag':' verfügbare Einträge'):(active.length===1?' active choice':' active choices'));
+    paintWheel(active);
+  }
+  function paintWheel(active:ReturnType<typeof activeChoices>){
+    const total=active.reduce((s,a)=>s+a.entry.weight,0);
     disc.textContent='';
     const abstract=active.length>36;
     wrap.classList.toggle('is-abstract',abstract);
@@ -297,7 +302,7 @@ function init(root: HTMLElement) {
           // winning sector until the next spin starts, or the pointer would
           // appear to indicate a different choice than the displayed result.
           counter.textContent=activeChoices().length+(de?' verbleibende Einträge':' choices remaining');
-          overlay.textContent=t(isNumbers?'All eligible numbers included':'All eligible choices included');
+          if(heldFramePool)paintWheel(heldFramePool);
           renderProbabilities();
         }else render();
         status('Previous round restored. Unpicked entries are still available.');
@@ -327,6 +332,7 @@ function init(root: HTMLElement) {
     void resultCard?.offsetWidth;
     resultCard?.classList.add('is-picked');
     const removeWinner=get<HTMLInputElement>(root,'[data-role="remove"]')?.checked ?? false;
+    if(mode==='spin' && removeWinner)heldFramePool=activeChoices();
     if(removeWinner) pickedIndices.add(index);
     renderHistory();status('Draw completed with browser-based secure randomness.');
     celebrate();
