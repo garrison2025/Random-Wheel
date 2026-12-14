@@ -1,3 +1,4 @@
+import {germanDecisionLabel} from '../lib/german-copy';
 import {scoreDecisionRound} from '../lib/decision-round';
 type WinnerEvent=CustomEvent<{label:string;labels?:string[]}>;
 function initLetter(root:HTMLElement){
@@ -43,6 +44,7 @@ function initLetter(root:HTMLElement){
   });
 }
 function initYesNo(root:HTMLElement){
+  const de=root.dataset.locale==='de';
   const question=root.querySelector<HTMLInputElement>('[data-role="question"]');
   const display=root.querySelector<HTMLElement>('[data-role="question-display"]');
   const best=root.querySelector<HTMLInputElement>('[data-role="best-of-three"]');
@@ -63,7 +65,7 @@ function initYesNo(root:HTMLElement){
     const decision=scoreDecisionRound(counts,optionMode,best.checked);
     root.dataset.roundComplete=String(decision.complete);
     if(decision.complete){
-      round.textContent=optionMode==='yesno'
+      round.textContent=de?(optionMode==='yesno'?'Best of 3 beendet: '+germanDecisionLabel(decision.winner||'')+' gewinnt mit zwei gleichen Antworten. Starte eine neue Runde.':decision.tied?'Drei Ziehungen beendet: Gleichstand. Starte eine neue Runde.':'Drei Ziehungen beendet: '+germanDecisionLabel(decision.winner||'')+' wurde am häufigsten gezogen. Starte eine neue Runde.') : optionMode==='yesno'
         ? 'Best of 3 complete: '+decision.winner+' wins with two matching answers. Reset to play again.'
         : decision.tied
           ? 'Three draws complete: a three-way tie. Reset to play again.'
@@ -71,7 +73,7 @@ function initYesNo(root:HTMLElement){
       picker.disabled=true;
       if(center)center.disabled=true;
     }else{
-      round.textContent=best.checked
+      round.textContent=de?(best.checked?(optionMode==='yesno'?total+' Ziehungen. Die erste Antwort mit zwei Treffern gewinnt.':total+' von 3 Ziehungen. Die häufigste Antwort gewinnt; ein Gleichstand ist möglich.'):total+' Ziehungen in dieser Runde. Die nächste Ziehung ist unabhängig.') : best.checked
         ? optionMode==='yesno'
           ? total+' draw'+(total===1?'':'s')+'. First answer to win two draws wins the best of three.'
           : total+' of 3 draws. The most frequent answer wins; a tie is possible.'
@@ -86,7 +88,7 @@ function initYesNo(root:HTMLElement){
   const showQuestion=()=>{
     const typed=question.value.trim();
     display.hidden=!typed;
-    display.textContent=typed?'Question: '+typed:'';
+    display.textContent=typed?(de?'Frage: ':'Question: ')+typed:'';
   };
   question.addEventListener('input',showQuestion);
   root.addEventListener('wheelcanvas:result',event=>{
