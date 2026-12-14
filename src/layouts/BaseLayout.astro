@@ -15,8 +15,13 @@ const {canonical,robots}=resolveSeoPagePolicy(INDEXABLE,noindex,DOMAIN,path);
 const de=path.startsWith('/de/');
 const lang=de?'de':'en';
 const pair=path==='/'||path==='/de/';
-const other=de?(path==='/de/ja-nein-generator/'?'/yes-or-no-wheel/':'/'):(path==='/yes-or-no-wheel/'?'/de/ja-nein-generator/':'/de/');
-const switchLabel=de?(pair?'English':path==='/de/ja-nein-generator/'?'English · Yes / No':'English · Tools'):(pair?'Deutsch':path==='/yes-or-no-wheel/'?'Deutsch · Ja / Nein':'Deutsch · Tools');
+const yesNoPair=path==='/de/ja-nein-generator/'||path==='/yes-or-no-wheel/';
+const other=de?(pair?'/':yesNoPair?'/yes-or-no-wheel/':'/tools/'):(yesNoPair?'/de/ja-nein-generator/':'/de/');
+const switchLabel=de?'English':'Deutsch';
+const switchContext=pair?'':yesNoPair?(de?'Yes / No':'Ja / Nein'):(de?'Werkzeuge':'Tools');
+const switchDescription=de?(pair?'Zur englischen Version des Glücksrads':yesNoPair?'Zum englischen Ja-Nein-Rad':'Englische Werkzeuge ansehen; keine eigene englische Namensrad-Seite'):(pair?'Switch to the German wheel':yesNoPair?'Open the German Yes / No wheel':'Browse German tools; no equivalent translation of this page');
+const numberSection=path.startsWith('/random-number-wheel/');
+const otherToolSection=['/random-letter-wheel/','/random-word-wheel/','/yes-or-no-wheel/'].includes(path);
 const germanTools=[{path:'/de/',label:'Glücksrad'},{path:'/de/ja-nein-generator/',label:'Ja-Nein-Generator'},{path:'/de/namensrad/',label:'Namensrad'}];
 // Cloudflare build SHA allows independent verification that the live HTML is current.
 const deploymentCommit = process.env.CF_PAGES_COMMIT_SHA || '';
@@ -62,13 +67,16 @@ const websiteSchema = JSON.stringify({
   <a class="skip-link" href="#main-content">{de?"Zum Hauptinhalt":"Skip to main content"}</a>
   <header class:list={["site-header",de&&"localized-header"]}>
     <div class="container nav-bar">
-      <a href={de?"/de/":"/"} class="brand" aria-label={de?"Number Spinner Startseite":"Number Spinner home"}><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
+      <a href={de?"/de/":"/"} class="brand" aria-label={de?"Number Spinner Startseite":"Number Spinner home"} aria-current={pair?"page":undefined}><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
       <span class="header-meta">{de?"Kostenlos & privat":"Free & private"}</span>
       <nav class="nav-links" aria-label={de?"Hauptmenü":"Main menu"}>
-        {de?germanTools.map(tool=><a href={tool.path} aria-current={path===tool.path?"page":undefined}>{tool.label}</a>):<><a href="/random-number-wheel/">Number picker</a><a href="/tools/">All tools</a><a class="nav-cta" href="/#start">Start spinning ↗</a></>}
+        {de?germanTools.map(tool=><a href={tool.path} aria-current={path===tool.path?"page":undefined}>{tool.label}</a>):<><a href="/random-number-wheel/" aria-current={path==="/random-number-wheel/"?"page":undefined} data-current-section={numberSection?"true":undefined}>Number picker</a><a href="/tools/" aria-current={path==="/tools/"?"page":undefined} data-current-section={otherToolSection?"true":undefined}>All tools</a><a class="nav-cta" href="/#start">Start spinning ↗</a></>}
       </nav>
       <nav id="language-nav" class="locale-nav" aria-label={de?"Sprache":"Language"}>
-        {pair?<a data-locale-choice href={other} lang={de?"en":"de"}>{switchLabel}</a>:<a data-language-fallback href={other} lang={de?"en":"de"}>{switchLabel}</a>}
+        <a href={other} lang={de?"en":"de"} data-locale-choice={pair?"":undefined} data-language-fallback={!pair?"":undefined} data-language-destination={pair?"alternate":yesNoPair?"manual-tool":"directory"} title={switchDescription} aria-label={switchLabel+(switchContext?" · "+switchContext:"")+" — "+switchDescription}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          <span class="locale-label"><span>{switchLabel}</span>{switchContext&&<small lang={lang}>{switchContext}</small>}</span>
+        </a>
       </nav>
     </div>
   </header>
@@ -77,10 +85,10 @@ const websiteSchema = JSON.stringify({
   <footer class="site-footer">
     <div class="container foot-flex">
       <div>
-        <a href="/" class="brand" aria-label="Number Spinner home"><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
+        <a href={de?"/de/":"/"} class="brand" aria-label={de?"Number Spinner Startseite":"Number Spinner home"}><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
         <p>{de?"Kleine Entscheidungen, mehr Spaß.":"Little decisions, more fun."}<br />{de?"Zufallsräder im Browser, ohne Anmeldung.":"Private browser-based random wheels, no signup needed."}</p><p><a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a></p>
       </div>
-      <nav aria-label={de?"Weitere Informationen":"Footer navigation"}>{de?<>{germanTools.map(tool=><a href={tool.path}>{tool.label}</a>)}<a href="/about/" lang="en">About (English)</a><a href="/privacy/" lang="en">Privacy (English)</a><a href="/terms/" lang="en">Terms (English)</a><a href="/contact/" lang="en">Contact (English)</a></>:<><a href="/tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></>}</nav>
+      <nav aria-label={de?"Weitere Informationen":"Footer navigation"}>{de?<>{germanTools.map(tool=><a href={tool.path}>{tool.label}</a>)}<a href="/about/">Über uns (EN)</a><a href="/privacy/">Datenschutz (EN)</a><a href="/terms/">Nutzungsbedingungen (EN)</a><a href="/contact/">Kontakt (EN)</a></>:<><a href="/tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></>}</nav>
     </div>
   </footer>
 <script>
