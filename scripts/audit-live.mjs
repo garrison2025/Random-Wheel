@@ -53,6 +53,13 @@ async function checkPage(path,indexable){
   try{
     const {response,body}=await request(ROOT+path);
     const xRobots=response.headers.get('x-robots-tag')||'';
+    if(path==='/'||path==='/de/'){
+      report(label+' nosniff',response.headers.get('x-content-type-options')?.toLowerCase()==='nosniff');
+      report(label+' referrer policy',response.headers.get('referrer-policy')?.includes('strict-origin-when-cross-origin')===true);
+      report(label+' permissions policy',['camera=()','microphone=()','geolocation=()'].every(v=>(response.headers.get('permissions-policy')||'').includes(v)));
+      report(label+' no external Google Fonts',!body.includes('fonts.googleapis.com')&&!body.includes('fonts.gstatic.com'));
+    }
+    if(path==='/privacy/')report(label+' accurate Cloudflare beacon and local font disclosure',body.includes('Cloudflare Web Analytics')&&body.includes('Visual fonts are served as static files'));
     const robots=getMeta(body,'robots').toLowerCase();
     const canonicals=getCanonical(body);
     const navProblems=navigationProblems(body,path);
