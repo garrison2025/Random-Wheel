@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/lighthouse-live.yml'
       - 'scripts/verify-live-browser.mjs'
+      - 'src/styles/**'
+      - 'src/scripts/wheel.ts'
+      - 'src/components/Workbench.astro'
   schedule:
     - cron: '37 3 1 * *'
 jobs:
