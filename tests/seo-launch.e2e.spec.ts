@@ -37,17 +37,18 @@ test('number tools expose human-readable breadcrumb hierarchy and relevant links
     .toHaveAttribute('href','/random-number-wheel/1-100/');
 });
 
-test('number wheel pillar links home and defers optional visual fonts',async({page})=>{
+test('number wheel pillar links home and uses same-origin visual fonts',async({page})=>{
   await page.goto('/random-number-wheel/');
   const crumbs=page.getByRole('navigation',{name:'Breadcrumb'});
   await expect(crumbs.getByRole('link',{name:'Home'})).toHaveAttribute('href','/');
   await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Random Number Wheel');
-  const font=page.locator('head link[as="style"][href^="https://fonts.googleapis.com/css2"]');
-  await expect(font).toHaveCount(1);
-  await expect(font).toHaveAttribute('href',/display=optional/);
-  const markup=await page.content();
-  expect(markup).toContain('<noscript>');
-  expect(markup).toContain('fonts.googleapis.com/css2');
+  await expect(page.locator('head link[href*="fonts.googleapis.com"], head link[href*="fonts.gstatic.com"]')).toHaveCount(0);
+  await page.evaluate(()=>document.fonts.ready);
+  const families=await page.evaluate(()=>({body:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector('h1')!).fontFamily}));
+  expect(families.body).toContain('DM Sans Variable');
+  expect(families.heading).toContain('Plus Jakarta Sans Variable');
+  const remoteFonts=await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>/fonts\.(googleapis|gstatic)\.com/.test(r.name)).length);
+  expect(remoteFonts).toBe(0);
 });
 
 test('number pillar shows six popular cards and links to the full range directory',async({page})=>{
