@@ -134,7 +134,7 @@
 /* Editorially distinct, task-first examples for the six approved number pages. */
 .approved-range-guide{padding-block:28px 20px}
 .range-guide-intro{max-width:860px;margin-bottom:18px}
-.range-guide-intro h2{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(1.45rem,2.6vw,2.05rem);line-height:1.25;letter-spacing:-.045em;margin:12px 0;color:#242338}
+.range-guide-intro h2{font-family:"Plus Jakarta Sans Variable",system-ui,sans-serif;font-size:clamp(1.45rem,2.6vw,2.05rem);line-height:1.25;letter-spacing:-.045em;margin:12px 0;color:#242338}
 .range-guide-intro p{color:#5b5a68;line-height:1.7;max-width:780px;margin:0}
 .range-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .range-guide-card{background:#fffdfa;border:1px solid #e6ddd6;border-radius:18px;padding:22px 24px;min-width:0}
