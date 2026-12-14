@@ -74,3 +74,63 @@ test('lazy probability details remain current after opening, editing and reopeni
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(2)).toContainText('50.0000%');
 });
+
+
+test('cold wheel initialization does not construct a probability formatter until German details are opened',async({page})=>{
+  await page.addInitScript(()=>{
+    const state=window as typeof window & {__probabilityFormatterCalls:number};
+    state.__probabilityFormatterCalls=0;
+    const original=Intl.NumberFormat;
+    Intl.NumberFormat=new Proxy(original,{
+      construct(target,args,newTarget){
+        state.__probabilityFormatterCalls++;
+        return Reflect.construct(target,args,newTarget);
+      },
+      apply(target,thisArg,args){
+        state.__probabilityFormatterCalls++;
+        return Reflect.apply(target,thisArg,args);
+      }
+    });
+  });
+  const calls=()=>page.evaluate(()=>(window as typeof window & {__probabilityFormatterCalls:number}).__probabilityFormatterCalls);
+  for(const [path,decimal] of [['/','75.0000%'],['/de/','75,0000%']]){
+    await page.goto(path!);
+    await expect(page.locator('.wheel-disc .wheel-label').first()).toBeAttached();
+    await expect(page.locator('[data-action=pick]')).toBeEnabled();
+    expect(await calls()).toBe(0);
+    await page.locator('[data-role=entries]').fill('A | 3\\nB | 1'.replace('\\n','\n'));
+    await page.locator('[data-role=entries]').dispatchEvent('change');
+    const panel=page.locator('.probability-panel');
+    await expect(panel.locator('li')).toHaveCount(0);
+    expect(await calls()).toBe(0);
+    await panel.locator('summary').click();
+    await expect(panel.locator('li').first()).toContainText(decimal!);
+    expect(await calls()).toBe(path==='/de/'?1:0);
+    await panel.locator('summary').click();
+    await panel.locator('summary').click();
+    await expect(panel.locator('li').first()).toContainText(decimal!);
+    expect(await calls()).toBe(path==='/de/'?1:0);
+  }
+});
+
+test('cold start, saved setup and corrupt shared setup keep their existing behavior',async({page})=>{
+  await page.goto('/');
+  const entries=page.locator('[data-role=entries]');
+  const original=await entries.inputValue();
+  await expect(page.locator('.wheel-label').first()).toBeAttached();
+  await entries.fill('Saved A\nSaved B');
+  await entries.dispatchEvent('change');
+  await page.locator('[data-mode=quick]').click();
+  await page.locator('[data-action=save]').click();
+  await page.reload();
+  await expect(entries).toHaveValue('Saved A\nSaved B');
+  await expect(page.locator('.wheel-label')).toHaveText(['Saved A','Saved B']);
+  await page.locator('[data-action=pick]').click();
+  await expect(page.locator('[data-role=result]')).toHaveText(/^Saved [AB]$/);
+  await page.goto('/#wheel=not-valid-json');
+  // Hash-only navigation does not remount an Astro page; force a new document.
+  await page.reload();
+  await expect(entries).toHaveValue(original);
+  await expect(page.locator('[data-role=feedback]')).toContainText('original defaults restored');
+  await expect(page.locator('[data-action=pick]')).toBeEnabled();
+});

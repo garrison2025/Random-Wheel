@@ -45,7 +45,10 @@ function init(root: HTMLElement) {
   const de=root.dataset.locale==='de';
   const t=(message:string,error=false)=>de?germanWheelMessage(message,error):message;
   const displayLabel=(label:string)=>de&&isYesNo?germanDecisionLabel(label):label;
-  const numberFormat=new Intl.NumberFormat(de?'de-DE':'en-US',{maximumFractionDigits:4,minimumFractionDigits:4,useGrouping:false});
+  // Locale formatting is only needed for expanded German probability rows.
+  // Initializing Intl.NumberFormat here would load ICU data on every first paint.
+  let germanProbabilityFormat:Intl.NumberFormat|undefined;
+  const formatGermanProbability=(value:number)=>(germanProbabilityFormat??=new Intl.NumberFormat('de-DE',{maximumFractionDigits:4,minimumFractionDigits:4,useGrouping:false})).format(value);
   wrap.classList.toggle('is-word-wheel',isWords);
   wrap.classList.toggle('is-letter-wheel',isLetters);
   let mode:'quick'|'spin'=isNumbers?'quick':'spin';
@@ -114,9 +117,13 @@ function init(root: HTMLElement) {
     if(centerButton)centerButton.disabled=disabled;
   };
   const setBusy=(busy:boolean)=>{
+    const changed=locked!==busy;
     locked=busy;resetButton.disabled=busy;
     syncDrawAvailability();
     if(instantCopy)instantCopy.disabled=busy||latestDraw.length===0;
+    // On a cold load or an already-unlocked reset the sidebar is unchanged.
+    // Avoid a full DOM scan and redundant disabled writes on those paths.
+    if(!changed)return;
     root.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('.sidebar input,.sidebar textarea,.sidebar select').forEach(el=>{el.disabled=busy;});
     root.querySelectorAll<HTMLButtonElement>('.sidebar button').forEach(el=>{
       // Clear saved only removes the local config and is safe during a spin.
@@ -194,14 +201,18 @@ function init(root: HTMLElement) {
   };
   function activeChoices(){
     const remove=get<HTMLInputElement>(root,'[data-role="remove"]')?.checked ?? false;
-    return entries.map((entry,index)=>({entry,index})).filter(v=>v.entry.weight>0 && (!remove || !pickedIndices.has(v.index)));
+    const active:{entry:Entry;index:number}[]=[];
+    for(let index=0;index<entries.length;index++){
+      const entry=entries[index]!;
+      if(entry.weight>0&&(!remove||!pickedIndices.has(index)))active.push({entry,index});
+    }
+    return active;
   }
   const probabilityPanel=get<HTMLDetailsElement>(root,'.probability-panel');
-  function renderProbabilities(){
+  function renderProbabilities(active=activeChoices()){
     const list=get<HTMLOListElement>(root,'[data-role="probability-list"]');
     const caption=get<HTMLElement>(root,'[data-role="probability-caption"]');
     if(!list || !caption)return;
-    const active=activeChoices();
     list.replaceChildren();
     if(!active.length){
       caption.textContent=t('No eligible tickets remain. Start over to begin a new round.');
@@ -224,8 +235,8 @@ function init(root: HTMLElement) {
     active.slice(0,100).forEach(({entry,index})=>{
       const item=document.createElement('li');
       // Duplicate names are independent tickets; show their original ticket indices.
-      const percentage=(entry.weight/total*100).toFixed(4);
-      item.textContent='#'+(index+1)+' '+displayLabel(entry.label)+(de?' — Gewicht ':' — weight ')+entry.weight+'/'+total+' · '+(de?numberFormat.format(entry.weight/total*100):percentage)+'%';
+      const percentage=entry.weight/total*100;
+      item.textContent='#'+(index+1)+' '+displayLabel(entry.label)+(de?' — Gewicht ':' — weight ')+entry.weight+'/'+total+' · '+(de?formatGermanProbability(percentage):percentage.toFixed(4))+'%';
       fragment.append(item);
     });
     list.append(fragment);
@@ -235,12 +246,11 @@ function init(root: HTMLElement) {
     // Rebuilding the segments replaces the visual frame of the last spin.
     holdLastSpinFrame=false;heldFramePool=null;
     const active=activeChoices();
-    renderProbabilities();
+    renderProbabilities(active);
     counter.textContent=active.length + (de?(active.length===1?' verfügbarer Eintrag':' verfügbare Einträge'):(active.length===1?' active choice':' active choices'));
     paintWheel(active);
   }
   function paintWheel(active:ReturnType<typeof activeChoices>){
-    const total=active.reduce((s,a)=>s+a.entry.weight,0);
     disc.textContent='';
     const abstract=active.length>36;
     wrap.classList.toggle('is-abstract',abstract);
@@ -256,6 +266,8 @@ function init(root: HTMLElement) {
       if(invalidDraft){counter.textContent=t('Fix settings to continue');overlay.textContent=t('Invalid settings · round paused');}
       return;
     }
+    // Abstract wheels do not use individual weights to paint decorative sectors.
+    const total=active.reduce((s,a)=>s+a.entry.weight,0);
     // Restore a valid label after an empty or simplified candidate pool.
     overlay.textContent=t(isNumbers?'All eligible numbers included':'All eligible choices included');
     let degree=0;
@@ -873,9 +885,12 @@ function init(root: HTMLElement) {
     }
   });
   updateModeLabels();
-  const defaultSetup=config();
+  // Capture the untouched DOM only before a restore can mutate it. The common
+  // fresh-page path needs no configuration snapshot.
+  let defaultSetup:ReturnType<typeof config>|undefined;
   try{
     if(location.hash.startsWith('#wheel=')){
+      defaultSetup=config();
       applyConfig(JSON.parse(decodeURIComponent(location.hash.slice(7))));
     }else{
       // Explicit 1–N shortcut takes precedence over a saved generic range.
@@ -883,6 +898,7 @@ function init(root: HTMLElement) {
       const queryRange=isNumbers && location.pathname==='/random-number-wheel/'
         ? parseNumericRangeQuery(location.search) : null;
       if(queryRange){
+        defaultSetup=config();
         const minInput=get<HTMLInputElement>(root,'[data-role="min"]');
         const maxInput=get<HTMLInputElement>(root,'[data-role="max"]');
         if(minInput)minInput.value=String(queryRange.min);
@@ -893,6 +909,7 @@ function init(root: HTMLElement) {
         let saved:string|null=null;
         try{saved=localStorage.getItem(savedKey);}catch{}
         if(saved){
+          defaultSetup=config();
           applyConfig(JSON.parse(saved));
           status('Your saved wheel is ready.');
         }else refresh();
@@ -901,7 +918,7 @@ function init(root: HTMLElement) {
   }catch(error){
     // A failed restore may already have mutated several fields. Restore the
     // original server-rendered defaults, not the broken saved values.
-    try{applyConfig(defaultSetup);}catch{refresh();}
+    try{if(defaultSetup)applyConfig(defaultSetup);else refresh();}catch{refresh();}
     status('Saved or shared setup was invalid; original defaults restored. '+(error instanceof Error?error.message:''),true);
   }
 }
