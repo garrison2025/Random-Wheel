@@ -14,6 +14,9 @@ const approved = [
   '/privacy/', '/terms/', '/contact/',
   '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
 ];
+const scope=JSON.parse(readFileSync('docs/german-language-scope.json','utf8'));
+const approvedGerman=['/de/','/de/ja-nein-generator/','/de/namensrad/'];
+if(scope.origin!=='https://numberspinner.com'||scope.actor!=='owner'||scope.decision!=='approve'||scope.locale!=='de'||scope.country!=='DE'||!scope.reference||!scope.instructionRef||scope.routes.length!==approvedGerman.length||!approvedGerman.every(p=>scope.routes.some(row=>row.path===p&&row.status==='approved'&&row.family&&row.query))||JSON.stringify(approved.filter(p=>p.startsWith('/de/')))!==JSON.stringify(approvedGerman))throw Error('German publish scope must match the three owner-approved routes');
 const held = [
   '/random-word-wheel/', '/random-letter-wheel/', '/yes-or-no-wheel/',
   ...[2, 7, 10, 15, 50, 200, 1000, 10000]
