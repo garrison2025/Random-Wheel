@@ -4,6 +4,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { navigationProblems } from './navigation-contract.mjs';
 
 const approved = [
   '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
@@ -215,7 +216,7 @@ for (const route of all) {
   if(liveMode&&paired){
     if(alternateLinks.length!==2||!['en','de'].every(code=>alternateLinks.some(t=>attr(t,'hreflang')===code&&attr(t,'href')===site+(code==='en'?'/':'/de/'))))fail(route,'Incorrect reciprocal locale pair');
   }else if(alternateLinks.length)fail(route,'Unapproved or noindex hreflang');
-  if(!html.includes('id="language-nav"'))fail(route,'Missing header language navigation');
+  for(const problem of navigationProblems(html,route))fail(route,problem);
   if(lang==='de'&&(!html.includes('data-locale="de"')||!['/de/','/de/ja-nein-generator/','/de/namensrad/'].every(p=>html.includes('href="'+p+'"'))))fail(route,'Incomplete German workbench or navigation');
   if (!title) fail(route, 'Missing document title');
   if (headings.length !== 1) fail(route, 'Expected exactly one H1, found ' + headings.length);
