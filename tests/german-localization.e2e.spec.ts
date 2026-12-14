@@ -72,7 +72,7 @@ test('German yes/no results, question and round status are localized while stabl
   await page.locator('[data-mode=quick]').click();
   await page.locator('[data-action=pick]').click();
   await expect(page.locator('[data-role=result]')).toHaveText(/^(Ja|Nein)$/);
-  await expect(page.locator('[data-role=round-status]')).toContainText('1 Ziehungen');
+  await expect(page.locator('[data-role=round-status]')).toContainText('1 Ziehung');
   const tally=await page.locator('[data-tally]').allTextContents();
   expect(tally.reduce((sum,n)=>sum+Number(n),0)).toBe(1);
   await page.locator('[data-role=decision-mode]').selectOption('yesnomaybe');
