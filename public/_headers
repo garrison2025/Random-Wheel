@@ -5,3 +5,9 @@ https://random-wheel-58c.pages.dev/*
 
 https://:version.random-wheel-58c.pages.dev/*
   X-Robots-Tag: noindex
+
+# Low-risk static security defaults. Preserve external embedding and analytics.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
