@@ -184,19 +184,24 @@ function init(root: HTMLElement) {
     resultCard?.classList.remove('is-picked');
     renderHistory();status(invalidDraft?'Round reset. Fix settings before drawing.':message,invalidDraft);
     root.dispatchEvent(new CustomEvent('wheelcanvas:reset'));
+    const needsTransitionReset=rotation!==0;
     disc.style.transition='none';disc.style.transform='rotate(0deg)';rotation=0;
-    render();void disc.offsetWidth;applySpinSpeed();
+    render();
+    // A never-spun wheel is already at zero. Do not force synchronous layout
+    // during initialization; retain the reset flush for a rotated frame.
+    if(needsTransitionReset)void disc.offsetWidth;
+    applySpinSpeed();
   };
   function activeChoices(){
     const remove=get<HTMLInputElement>(root,'[data-role="remove"]')?.checked ?? false;
     return entries.map((entry,index)=>({entry,index})).filter(v=>v.entry.weight>0 && (!remove || !pickedIndices.has(v.index)));
   }
+  const probabilityPanel=get<HTMLDetailsElement>(root,'.probability-panel');
   function renderProbabilities(){
     const list=get<HTMLOListElement>(root,'[data-role="probability-list"]');
     const caption=get<HTMLElement>(root,'[data-role="probability-caption"]');
     if(!list || !caption)return;
     const active=activeChoices();
-    const total=active.reduce((sum,v)=>sum+v.entry.weight,0);
     list.replaceChildren();
     if(!active.length){
       caption.textContent=t('No eligible tickets remain. Start over to begin a new round.');
@@ -212,14 +217,20 @@ function init(root: HTMLElement) {
     }else{
       caption.textContent=active.length+(de?' verfügbare Lose · genaue Chance pro Los, nach jeder Ziehung ohne Wiederholung neu berechnet.':' eligible tickets · exact chance per ticket, recalculated after each no-repeat draw.');
     }
+    // Keep the summary current, but only build detailed rows when requested.
+    if(!probabilityPanel?.open)return;
+    const total=active.reduce((sum,v)=>sum+v.entry.weight,0);
+    const fragment=document.createDocumentFragment();
     active.slice(0,100).forEach(({entry,index})=>{
       const item=document.createElement('li');
       // Duplicate names are independent tickets; show their original ticket indices.
       const percentage=(entry.weight/total*100).toFixed(4);
       item.textContent='#'+(index+1)+' '+displayLabel(entry.label)+(de?' — Gewicht ':' — weight ')+entry.weight+'/'+total+' · '+(de?numberFormat.format(entry.weight/total*100):percentage)+'%';
-      list.append(item);
+      fragment.append(item);
     });
+    list.append(fragment);
   }
+  probabilityPanel?.addEventListener('toggle',()=>{if(probabilityPanel.open)renderProbabilities()});
   function render(){
     // Rebuilding the segments replaces the visual frame of the last spin.
     holdLastSpinFrame=false;heldFramePool=null;
@@ -249,6 +260,7 @@ function init(root: HTMLElement) {
     overlay.textContent=t(isNumbers?'All eligible numbers included':'All eligible choices included');
     let degree=0;
     const stops:string[]=[];
+    const labels=document.createDocumentFragment();
     for(let i=0;i<active.length;i++){
       const size=active[i]!.entry.weight/total*360;
       const start=degree;degree+=size;
@@ -267,9 +279,10 @@ function init(root: HTMLElement) {
         const radius=(isLetters || isWords) && active.length>12 ? 37 : 32;
         label.style.left=(50+Math.sin(at)*radius)+'%';
         label.style.top=(50-Math.cos(at)*radius)+'%';
-        disc.append(label);
+        labels.append(label);
       }
     }
+    disc.append(labels);
     disc.style.background='conic-gradient('+stops.join(',')+')';
     if(invalidDraft){counter.textContent=t('Fix settings to continue');overlay.textContent=t('Invalid settings · round paused');}
   }
