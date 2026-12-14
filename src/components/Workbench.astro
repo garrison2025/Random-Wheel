@@ -1,29 +1,31 @@
 
 ---
-interface Props {kind?:'custom'|'numbers'|'letters'|'yesno'|'words'; min?:number; max?:number; instantFirst?:boolean}
-const {kind='numbers',min=1,max=100,instantFirst=false} = Astro.props;
+interface Props {kind?:'custom'|'numbers'|'letters'|'yesno'|'words'; min?:number; max?:number; instantFirst?:boolean; locale?:'en'|'de'; nameWheel?:boolean}
+const {kind='numbers',min=1,max=100,instantFirst=false,locale='en',nameWheel=false} = Astro.props;
+const de=locale==='de';
+const tr=(en:string,deText:string)=>de?deText:en;
 const isLetters=kind==='letters';
 const isYesNo=kind==='yesno';
 const isWords=kind==='words';
-const studioTitle=kind==='custom'?'The decision wheel':isLetters?'The alphabet wheel':isYesNo?'The Yes / No wheel':isWords?'The word wheel':'The number wheel';
-const controlsTitle=kind==='custom'?'Make it yours.':isLetters?'Choose your letters.':isYesNo?'Choose your answers.':isWords?'Find your next word.':'Set your range.';
-const intro=kind==='custom'?'Edit the list, pick a look and give your wheel a spin.':isLetters?'Pick the alphabet you need, leave out letters and choose fair results.':isYesNo?'Choose a 50/50 answer or include Maybe as a third equal option.':isWords?'Spin curated words, or create a personal word list for a game or writing prompt.':'Pick a range, exclude numbers and decide how to reveal the result.';
+const studioTitle=kind==='custom'?(nameWheel&&de?'Das Namensrad':tr("The decision wheel","Das Entscheidungsrad")):isLetters?'The alphabet wheel':isYesNo?tr("The Yes / No wheel","Das Ja-Nein-Rad"):isWords?'The word wheel':'The number wheel';
+const controlsTitle=kind==='custom'?tr("Make it yours.","Gestalte dein Rad."):isLetters?'Choose your letters.':isYesNo?tr("Choose your answers.","Wähle deine Antworten."):isWords?'Find your next word.':'Set your range.';
+const intro=kind==='custom'?tr("Edit the list, pick a look and give your wheel a spin.","Bearbeite die Liste, wähle Farben und drehe dein Rad."):isLetters?'Pick the alphabet you need, leave out letters and choose fair results.':isYesNo?tr("Choose a 50/50 answer or include Maybe as a third equal option.","Wähle Ja oder Nein mit je 50 % oder ergänze Vielleicht als gleichwertige dritte Option."):isWords?'Spin curated words, or create a personal word list for a game or writing prompt.':'Pick a range, exclude numbers and decide how to reveal the result.';
 const lights=Array.from({length:32},(_,i)=>({x:(50+47.2*Math.sin(i*Math.PI/16)).toFixed(3),y:(50-47.2*Math.cos(i*Math.PI/16)).toFixed(3)}));
 ---
-<div class="workbench" data-wheel-app data-kind={kind} data-min={min} data-max={max}>
-  <section class="panel stage" id="start" aria-label="Random wheel studio">
+<div class="workbench" data-wheel-app data-locale={locale} data-name-wheel={nameWheel?"true":undefined} data-kind={kind} data-min={min} data-max={max}>
+  <section class="panel stage" id="start" aria-label={tr("Random wheel studio","Zufallsrad")}>
     <div class="stage-head">
       <div class="stage-title-group">
         <span class="stage-symbol" aria-hidden="true">✳</span>
-        <div><h2>{studioTitle}</h2><span class="hint" data-role="candidate-count">Ready to play</span></div>
+        <div><h2>{studioTitle}</h2><span class="hint" data-role="candidate-count">{tr("Ready to play","Bereit zum Drehen")}</span></div>
       </div>
       <div class="stage-actions">
-        <div class="palette-controls" role="group" aria-label="Wheel color scheme">
-          <button type="button" data-palette="sunset" aria-pressed="true" style="--swatch:linear-gradient(135deg,#726bc4 48%,#72b3b3 52%)" title="Signature palette" aria-label="Signature palette"></button>
-          <button type="button" data-palette="ocean" aria-pressed="false" style="--swatch:linear-gradient(135deg,#5980bc 48%,#8fc4bd 52%)" title="Coastal palette" aria-label="Coastal palette"></button>
-          <button type="button" data-palette="candy" aria-pressed="false" style="--swatch:linear-gradient(135deg,#a28fb9 48%,#dfb0b8 52%)" title="Dusk palette" aria-label="Dusk palette"></button>
+        <div class="palette-controls" role="group" aria-label={tr("Wheel color scheme","Farbschema des Rads")}>
+          <button type="button" data-palette="sunset" aria-pressed="true" style="--swatch:linear-gradient(135deg,#726bc4 48%,#72b3b3 52%)" title={tr("Signature palette","Standardfarben")} aria-label={tr("Signature palette","Standardfarben")}></button>
+          <button type="button" data-palette="ocean" aria-pressed="false" style="--swatch:linear-gradient(135deg,#5980bc 48%,#8fc4bd 52%)" title={tr("Coastal palette","Meeresfarben")} aria-label={tr("Coastal palette","Meeresfarben")}></button>
+          <button type="button" data-palette="candy" aria-pressed="false" style="--swatch:linear-gradient(135deg,#a28fb9 48%,#dfb0b8 52%)" title={tr("Dusk palette","Abendfarben")} aria-label={tr("Dusk palette","Abendfarben")}></button>
         </div>
-        <button type="button" class="stage-icon-button" data-action="fullscreen" aria-label="Toggle fullscreen wheel" title="Fullscreen">⛶</button>
+        <button type="button" class="stage-icon-button" data-action="fullscreen" aria-label={tr("Toggle fullscreen wheel","Vollbild umschalten")} title={tr("Fullscreen","Vollbild")}>⛶</button>
       </div>
     </div>
     {instantFirst && kind==='numbers' && <div class="instant-first" aria-label="Instant random number picker">
@@ -37,52 +39,52 @@ const lights=Array.from({length:32},(_,i)=>({x:(50+47.2*Math.sin(i*Math.PI/16)).
         <span data-role="instant-copy-feedback" role="status" aria-live="polite"></span>
       </div>
     </div>}
-    <div class="stage-visual-tagline">THIS ONE IS UP TO CHANCE</div>
-    <div class="wheel-wrap" data-role="wheel-wrap" aria-label="Animated random selection wheel">
+    <div class="stage-visual-tagline">{tr("THIS ONE IS UP TO CHANCE","DER ZUFALL ENTSCHEIDET")}</div>
+    <div class="wheel-wrap" data-role="wheel-wrap" aria-label={tr("Animated random selection wheel","Animiertes Zufallsrad")}>
       {lights.map(p=><span class="rim-light" aria-hidden="true" style={'left:'+p.x+'%;top:'+p.y+'%'}></span>)}
       <div class="wheel-disc" data-role="wheel-disc" aria-hidden="true"></div>
       <div class="wheel-pointer" aria-hidden="true"></div>
-      <button type="button" class="wheel-center" data-action="center" aria-label="Start a random draw"><span class="wheel-center-inner"><span class="wheel-center-icon" aria-hidden="true">✦</span><span data-role="center-label">SPIN</span></span></button>
-      <div class="wheel-overlay" data-role="wheel-overlay" aria-hidden="true">Every number included</div>
+      <button type="button" class="wheel-center" data-action="center" aria-label={tr("Start a random draw","Zufallsauswahl starten")}><span class="wheel-center-inner"><span class="wheel-center-icon" aria-hidden="true">✦</span><span data-role="center-label">{tr("SPIN","DREHEN")}</span></span></button>
+      <div class="wheel-overlay" data-role="wheel-overlay" aria-hidden="true">{tr("Every number included","Alle Einträge berücksichtigt")}</div>
     </div>
     <div class="winner-sparks" data-role="winner-sparks" aria-hidden="true"></div>
-    <p class="stage-caption">{kind==='custom'?'Tap the center or press Spin to reveal your next pick.':isLetters?'Every visible letter has an equal chance. Try vowels or consonants for word games.':isYesNo?'A fair Yes / No decision, or three equal outcomes when Maybe is included.':isWords?'Every active word has its own chance. Create a writing prompt or pick a word for your group.':'All eligible numbers are included—even when the wheel is visually simplified.'}</p>
-    <a class="stage-edit-link" href="#wheel-settings">✎ Edit wheel options</a>
+    <p class="stage-caption">{kind==='custom'?tr("Tap the center or press Spin to reveal your next pick.","Tippe auf die Mitte oder drehe das Rad für die nächste Auswahl."):isLetters?'Every visible letter has an equal chance. Try vowels or consonants for word games.':isYesNo?tr("A fair Yes / No decision, or three equal outcomes when Maybe is included.","Eine faire Ja-Nein-Entscheidung oder drei gleich wahrscheinliche Antworten mit Vielleicht."):isWords?'Every active word has its own chance. Create a writing prompt or pick a word for your group.':'All eligible numbers are included—even when the wheel is visually simplified.'}</p>
+    <a class="stage-edit-link" href="#wheel-settings">{tr("✎ Edit wheel options","✎ Rad bearbeiten")}</a>
     {isYesNo && <div class="question-display" data-role="question-display" aria-live="polite" hidden></div>}
     <div class="result-card" role="status" aria-live="polite" aria-atomic="true">
-      <div><div class="result-kicker">THE WINNER IS…</div><div class="result-value" data-role="result">Ready when you are</div></div>
+      <div><div class="result-kicker">{tr("THE WINNER IS…","DAS ERGEBNIS IST …")}</div><div class="result-value" data-role="result">{tr("Ready when you are","Bereit, wenn du es bist")}</div></div>
       <span class="result-icon" aria-hidden="true">✴</span>
     </div>
     <div class="action-bar">
-      <button class="primary" data-action="pick" type="button">✳ Spin the wheel</button>
-      <button class="secondary" data-action="reset" type="button">↻ Start over</button>
+      <button class="primary" data-action="pick" type="button">{tr("✳ Spin the wheel","✳ Rad drehen")}</button>
+      <button class="secondary" data-action="reset" type="button">{tr("↻ Start over","↻ Neu beginnen")}</button>
     </div>
     <p class="feedback" role="status" data-role="feedback" aria-live="polite"></p>
-    <div class="history" data-role="history" aria-label="Past results">Your recent picks will appear here.</div>
+    <div class="history" data-role="history" aria-label={tr("Past results","Bisherige Ergebnisse")}>{tr("Your recent picks will appear here.","Hier erscheinen deine letzten Ergebnisse.")}</div>
     <details class="probability-panel">
-      <summary>View exact draw probabilities</summary>
-      <p data-role="probability-caption">Probabilities update with the active candidate pool.</p>
+      <summary>{tr("View exact draw probabilities","Genaue Gewinnchancen anzeigen")}</summary>
+      <p data-role="probability-caption">{tr("Probabilities update with the active candidate pool.","Die Wahrscheinlichkeiten werden anhand der verfügbaren Einträge aktualisiert.")}</p>
       <ol data-role="probability-list"></ol>
     </details>
   </section>
-  <section class="panel sidebar" id="wheel-settings" aria-label="Customize wheel">
+  <section class="panel sidebar" id="wheel-settings" aria-label={tr("Customize wheel","Rad anpassen")}>
     <div class="sidebar-title-wrap">
-      <div><span class="sidebar-kicker">YOUR STUDIO</span><h2>{controlsTitle}</h2></div>
+      <div><span class="sidebar-kicker">{tr("YOUR STUDIO","DEIN RAD")}</span><h2>{controlsTitle}</h2></div>
       <span style="font-size:24px;color:#6570c7" aria-hidden="true">✳</span>
     </div>
     <p class="sidebar-intro">{intro}</p>
-    <div class="sidebar-label">01 — THE DRAW</div>
-    <div class="segment" role="group" aria-label="Selection style">
-      <button type="button" data-mode="quick" aria-pressed={kind==='numbers'?'true':'false'}>⚡ Quick pick</button>
-      <button type="button" data-mode="spin" aria-pressed={kind==='numbers'?'false':'true'}>✳ Spin wheel</button>
+    <div class="sidebar-label">{tr("01 — THE DRAW","01 — AUSWAHL")}</div>
+    <div class="segment" role="group" aria-label={tr("Selection style","Auswahlmodus")}>
+      <button type="button" data-mode="quick" aria-pressed={kind==='numbers'?'true':'false'}>{tr("⚡ Quick pick","⚡ Sofort auswählen")}</button>
+      <button type="button" data-mode="spin" aria-pressed={kind==='numbers'?'false':'true'}>{tr("✳ Spin wheel","✳ Rad drehen")}</button>
     </div>
-    <p class="option-help"><span>✦</span> Both modes use the same fair random draw.</p>
+    <p class="option-help"><span>✦</span> {tr("Both modes use the same fair random draw.","Beide Modi verwenden dieselbe faire Zufallsauswahl.")}</p>
     <div class="field">
-      <label for="speed-field">Spin duration</label>
+      <label for="speed-field">{tr("Spin duration","Drehdauer")}</label>
       <select id="speed-field" data-role="speed">
-        <option value="fast">Fast · 1.6 seconds</option>
-        <option value="normal" selected>Normal · 3.6 seconds</option>
-        <option value="slow">Slow · 5.5 seconds</option>
+        <option value="fast">{tr("Fast · 1.6 seconds","Schnell · 1,6 Sekunden")}</option>
+        <option value="normal" selected>{tr("Normal · 3.6 seconds","Normal · 3,6 Sekunden")}</option>
+        <option value="slow">{tr("Slow · 5.5 seconds","Langsam · 5,5 Sekunden")}</option>
       </select>
     </div>
     {kind==='numbers'? (
@@ -171,7 +173,7 @@ const lights=Array.from({length:32},(_,i)=>({x:(50+47.2*Math.sin(i*Math.PI/16)).
         </div>
         <div class="word-custom-controls" data-role="word-custom-controls" hidden>
           <div class="field">
-            <label for="word-custom">Your custom word list <span style="font-weight:500;color:#9b979b">(one per line)</span></label>
+            <label for="word-custom">Your custom word list <span style="font-weight:500;color:#9b979b">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
             <textarea id="word-custom" data-role="word-custom" spellcheck="false" rows="6">Sunshine
 Adventure
 Kindness
@@ -186,7 +188,7 @@ Harmony</textarea>
           <div class="field">
             <label for="word-file">Import a list <span style="font-weight:500;color:#9b979b">(TXT or CSV)</span></label>
             <input id="word-file" type="file" data-role="file" accept=".txt,.csv,text/plain,text/csv"/>
-            <label class="field-hint csv-header-option"><input type="checkbox" data-role="csv-has-header"/> CSV first row is a header (for example, Name)</label>
+            <label class="field-hint csv-header-option"><input type="checkbox" data-role="csv-has-header"/> {tr("CSV first row is a header (for example, Name)","Erste CSV-Zeile ist eine Überschrift (z. B. Name)")}</label>
           </div>
         </div>
         <div class="batch-row">
@@ -200,84 +202,77 @@ Harmony</textarea>
     ):isYesNo?(
       <>
         <div class="field">
-          <div class="sidebar-label">02 — THE ANSWERS</div>
-          <label for="decision-mode">Decision options</label>
+          <div class="sidebar-label">{tr("02 — THE ANSWERS","02 — ANTWORTEN")}</div>
+          <label for="decision-mode">{tr("Decision options","Antwortoptionen")}</label>
           <select id="decision-mode" data-role="decision-mode">
-            <option value="yesno">Yes / No · 50% each</option>
-            <option value="yesnomaybe">Yes / No / Maybe · 33.3% each</option>
+            <option value="yesno">{tr("Yes / No · 50% each","Ja / Nein · je 50 %")}</option>
+            <option value="yesnomaybe">{tr("Yes / No / Maybe · 33.3% each","Ja / Nein / Vielleicht · je 33,3 %")}</option>
           </select>
-          <p class="field-hint">Each available answer has equal probability. This is a playful decision tool, not professional advice.</p>
+          <p class="field-hint">{tr("Each available answer has equal probability. This is a playful decision tool, not professional advice.","Alle verfügbaren Antworten sind gleich wahrscheinlich. Das Rad dient spielerischen Entscheidungen, nicht professioneller Beratung.")}</p>
         </div>
-        <div class="decision-options" aria-hidden="true"><span>YES</span><span>NO</span><span class="maybe-chip">MAYBE</span></div>
+        <div class="decision-options" aria-hidden="true"><span>{tr("YES","JA")}</span><span>{tr("NO","NEIN")}</span><span class="maybe-chip">{tr("MAYBE","VIELLEICHT")}</span></div>
         <div class="activity-special" data-activity="yesno">
-          <span class="task-kicker">QUESTION & ROUND TRACKER</span>
-          <label for="yesno-question">Your question (stays in this browser tab)</label>
-          <input id="yesno-question" data-role="question" type="text" maxlength="120" placeholder="Should we play a board game?"/>
-          <label class="activity-check"><input data-role="best-of-three" type="checkbox"/> Best of 3 independent draws</label>
-          <div class="tally-grid" aria-label="Outcome counts"><span>YES <b data-tally="Yes">0</b></span><span>NO <b data-tally="No">0</b></span><span>MAYBE <b data-tally="Maybe">0</b></span></div>
-          <p data-role="round-status" aria-live="polite">0 draws this round. The next pick is independent.</p>
-          <p class="field-hint">With Yes/No, the first answer to win two draws wins; Maybe mode runs three draws and may tie. Your question stays in this tab and is not included in share links.</p>
+          <span class="task-kicker">{tr("QUESTION & ROUND TRACKER","FRAGE UND RUNDENZÄHLER")}</span>
+          <label for="yesno-question">{tr("Your question (stays in this browser tab)","Deine Frage (bleibt in diesem Browser-Tab)")}</label>
+          <input id="yesno-question" data-role="question" type="text" maxlength="120" placeholder={tr("Should we play a board game?","Spielen wir heute ein Brettspiel?")}/>
+          <label class="activity-check"><input data-role="best-of-three" type="checkbox"/> {tr("Best of 3 independent draws","Best of 3 unabhängige Ziehungen")}</label>
+          <div class="tally-grid" aria-label={tr("Outcome counts","Anzahl der Antworten")}><span>{tr("YES","JA")} <b data-tally="Yes">0</b></span><span>{tr("NO","NEIN")} <b data-tally="No">0</b></span><span>{tr("MAYBE","VIELLEICHT")} <b data-tally="Maybe">0</b></span></div>
+          <p data-role="round-status" aria-live="polite">{tr("0 draws this round. The next pick is independent.","0 Ziehungen in dieser Runde. Die nächste Ziehung ist unabhängig.")}</p>
+          <p class="field-hint">{tr("With Yes/No, the first answer to win two draws wins; Maybe mode runs three draws and may tie. Your question stays in this tab and is not included in share links.","Bei Ja/Nein gewinnt die Antwort, die zuerst zweimal gezogen wird. Mit Vielleicht werden drei Ziehungen durchgeführt; ein Gleichstand ist möglich. Deine Frage bleibt in diesem Tab und wird nicht im Freigabelink gespeichert.")}</p>
         </div>
       </>
     ):(
       <>
         <div class="field">
-          <div class="sidebar-label">02 — THE CHOICES</div>
-          <label for="entries-field">Entries <span style="font-weight:500;color:#9b979b">(one per line)</span></label>
-          <textarea id="entries-field" data-role="entries" spellcheck="false">Alex
-Jordan
-Taylor
-Morgan
-Casey
-Sam</textarea>
-          <p class="field-hint">Give extra weight with <strong>| 3</strong> after a choice.</p>
+          <div class="sidebar-label">{tr("02 — THE CHOICES","02 — EINTRÄGE")}</div>
+          <label for="entries-field">{tr("Entries",nameWheel?"Namen":"Einträge")} <span style="font-weight:500;color:#9b979b">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
+          <textarea id="entries-field" data-role="entries" spellcheck="false">{de?"Anna\nBen\nClara\nDavid\nEmma\nFelix":"Alex\nJordan\nTaylor\nMorgan\nCasey\nSam"}</textarea>
+          <p class="field-hint">{tr("Give extra weight with","Erhöhe das Gewicht mit")} <strong>| 3</strong> {tr("after a choice.","hinter einem Eintrag.")}</p>
         </div>
-        <div class="template-picker" aria-label="Try a sample wheel">
-          <button type="button" data-template="teams">4 teams</button>
-          <button type="button" data-template="lunch">Lunch ideas</button>
-          <button type="button" data-template="yesno">Yes / No</button>
+        <div class="template-picker" aria-label={tr("Try a sample wheel","Beispielrad ausprobieren")}>
+          {nameWheel?<button type="button" data-template="names">{tr("Example names","Beispielnamen")}</button>:<><button type="button" data-template="teams">{tr("4 teams","4 Teams")}</button><button type="button" data-template="lunch">{tr("Lunch ideas","Mittagessen")}</button><button type="button" data-template="yesno">{tr("Yes / No","Ja / Nein")}</button></>}
         </div>
         <div class="field">
-          <button type="button" class="secondary shuffle-action" data-action="shuffle">⤨ Shuffle entries</button>
+          <button type="button" class="secondary shuffle-action" data-action="shuffle">{tr("⤨ Shuffle entries","⤨ Einträge mischen")}</button>
         </div>
         <div class="field">
-          <label for="csv-field">Import your list <span style="font-weight:500;color:#9b979b">(optional)</span></label>
+          <label for="csv-field">{tr("Import your list","Liste importieren")} <span style="font-weight:500;color:#9b979b">(optional)</span></label>
           <input id="csv-field" type="file" data-role="file" accept=".txt,.csv,text/plain,text/csv"/>
-          <label class="field-hint csv-header-option"><input type="checkbox" data-role="csv-has-header"/> CSV first row is a header (for example, Name)</label>
+          <label class="field-hint csv-header-option"><input type="checkbox" data-role="csv-has-header"/> {tr("CSV first row is a header (for example, Name)","Erste CSV-Zeile ist eine Überschrift (z. B. Name)")}</label>
         </div>
       </>
     )}
-    <label class="switch-row" for="remove-field"><span>Remove winning entries after each draw</span><input data-role="remove" type="checkbox" id="remove-field"/></label>
-    <div class="sidebar-label">03 — KEEP & SHARE</div>
+    <label class="switch-row" for="remove-field"><span>{tr("Remove winning entries after each draw","Gezogene Einträge nach jeder Ziehung entfernen")}</span><input data-role="remove" type="checkbox" id="remove-field"/></label>
+    <div class="sidebar-label">{tr("03 — KEEP & SHARE","03 — SPEICHERN UND TEILEN")}</div>
     <div class="small-actions">
-      <button type="button" class="secondary" data-action="save">▣ Save wheel</button>
-      <button type="button" class="secondary" data-action="share">↗ Share setup</button>
-      <button type="button" class="secondary" data-action="export-setup">↓ Export setup JSON</button>
-      <button type="button" class="secondary" data-action="import-setup">↑ Import setup JSON</button>
-      <button type="button" class="secondary" data-action="copy">▤ Copy results</button>
-      <button type="button" class="secondary" data-action="export-csv">↓ Export CSV</button>
-      <button type="button" class="secondary" data-action="export-txt">↓ Export TXT</button>
-      <button type="button" class="secondary" data-action="clear">↺ Clear saved</button>
+      <button type="button" class="secondary" data-action="save">{tr("▣ Save wheel","▣ Rad speichern")}</button>
+      <button type="button" class="secondary" data-action="share">{tr("↗ Share setup","↗ Einstellungen teilen")}</button>
+      <button type="button" class="secondary" data-action="export-setup">{tr("↓ Export setup JSON","↓ Einstellungen als JSON")}</button>
+      <button type="button" class="secondary" data-action="import-setup">{tr("↑ Import setup JSON","↑ JSON importieren")}</button>
+      <button type="button" class="secondary" data-action="copy">{tr("▤ Copy results","▤ Ergebnisse kopieren")}</button>
+      <button type="button" class="secondary" data-action="export-csv">{tr("↓ Export CSV","↓ CSV exportieren")}</button>
+      <button type="button" class="secondary" data-action="export-txt">{tr("↓ Export TXT","↓ TXT exportieren")}</button>
+      <button type="button" class="secondary" data-action="clear">{tr("↺ Clear saved","↺ Gespeicherte Daten löschen")}</button>
     </div>
     <input type="file" data-role="setup-file" accept=".json,application/json" hidden/>
-    <div class="copy-block"><strong>Private, fair and free</strong><div>Your list stays in your browser. A shared link contains your options—avoid including personal information. Large setups can be exported as a local JSON file.</div></div>
+    <div class="copy-block"><strong>{tr("Private, fair and free","Privat, fair und kostenlos")}</strong><div>{tr("Your list stays in your browser. A shared link contains your options—avoid including personal information. Large setups can be exported as a local JSON file.","Deine Liste bleibt im Browser. Ein Freigabelink enthält deine Einträge – vermeide personenbezogene Angaben. Große Einstellungen lassen sich lokal als JSON exportieren.")}</div></div>
     <dialog class="share-preview-dialog" data-role="share-preview" aria-labelledby="share-preview-title">
       <div class="share-preview-inner">
-        <span class="share-preview-kicker">CHECK BEFORE SHARING</span>
-        <h3 id="share-preview-title">Share this wheel setup?</h3>
+        <span class="share-preview-kicker">{tr("CHECK BEFORE SHARING","VOR DEM TEILEN PRÜFEN")}</span>
+        <h3 id="share-preview-title">{tr("Share this wheel setup?","Radeinstellungen teilen?")}</h3>
         <p data-role="share-preview-summary"></p>
         <div class="share-preview-sample" data-role="share-preview-sample"></div>
-        <label class="share-preview-url-label" for="share-preview-url">Share link</label>
+        <label class="share-preview-url-label" for="share-preview-url">{tr("Share link","Freigabelink")}</label>
         <input id="share-preview-url" class="share-preview-url" data-role="share-preview-url" type="text" readonly/>
         <p class="share-preview-warning" data-role="share-preview-warning"></p>
         <div class="share-preview-actions">
-          <button type="button" class="secondary" data-action="cancel-share">Cancel</button>
-          <button type="button" class="secondary" data-action="export-setup-from-share" hidden>Export JSON instead</button>
-          <button type="button" class="primary" data-action="confirm-share">Copy share link</button>
+          <button type="button" class="secondary" data-action="cancel-share">{tr("Cancel","Abbrechen")}</button>
+          <button type="button" class="secondary" data-action="export-setup-from-share" hidden>{tr("Export JSON instead","Stattdessen JSON exportieren")}</button>
+          <button type="button" class="primary" data-action="confirm-share">{tr("Copy share link","Freigabelink kopieren")}</button>
         </div>
       </div>
     </dialog>
-    <div class="sidebar-footnote"><span class="dot"></span>No account. No uploads. Unlimited spins.</div>
+    <div class="sidebar-footnote"><span class="dot"></span>{tr("No account. No uploads. Unlimited spins.","Kein Konto. Keine Uploads. Beliebig oft drehen.")}</div>
   </section>
 </div>
 <script>import '../scripts/wheel.ts';import '../scripts/activity-extras.ts';</script>

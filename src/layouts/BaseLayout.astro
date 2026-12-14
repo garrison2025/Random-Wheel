@@ -6,11 +6,23 @@ import '../styles/palette.css';
 import '../styles/refinements.css';
 import '../styles/task-workflows.css';
 import '../styles/activity-extras.css';
+import '../styles/localization.css';
 import { SITE_NAME, DOMAIN, INDEXABLE, CONTACT_EMAIL } from '../lib/site';
 import {resolveSeoPagePolicy} from '../lib/seo-policy';
 interface Props {title:string; description:string; path:string; noindex?:boolean}
 const {title,description,path,noindex=false} = Astro.props;
 const {canonical,robots}=resolveSeoPagePolicy(INDEXABLE,noindex,DOMAIN,path);
+const de=path.startsWith('/de/');
+const lang=de?'de':'en';
+const pair=path==='/'||path==='/de/';
+const yesNoPair=path==='/de/ja-nein-generator/'||path==='/yes-or-no-wheel/';
+const other=de?(pair?'/':yesNoPair?'/yes-or-no-wheel/':'/tools/'):(yesNoPair?'/de/ja-nein-generator/':'/de/');
+const switchLabel=de?'English':'Deutsch';
+const switchContext=pair?'':yesNoPair?(de?'Yes / No':'Ja / Nein'):(de?'Werkzeuge':'Tools');
+const switchDescription=de?(pair?'Zur englischen Version des Glücksrads':yesNoPair?'Zum englischen Ja-Nein-Rad':'Englische Werkzeuge ansehen; keine eigene englische Namensrad-Seite'):(pair?'Switch to the German wheel':yesNoPair?'Open the German Yes / No wheel':'Browse German tools; no equivalent translation of this page');
+const numberSection=path.startsWith('/random-number-wheel/');
+const otherToolSection=['/random-letter-wheel/','/random-word-wheel/','/yes-or-no-wheel/'].includes(path);
+const germanTools=[{path:'/de/',label:'Glücksrad'},{path:'/de/ja-nein-generator/',label:'Ja-Nein-Generator'},{path:'/de/namensrad/',label:'Namensrad'}];
 // Cloudflare build SHA allows independent verification that the live HTML is current.
 const deploymentCommit = process.env.CF_PAGES_COMMIT_SHA || '';
 // Visual fonts are optional enhancement; first paint must not wait on Google Fonts.
@@ -25,7 +37,7 @@ const websiteSchema = JSON.stringify({
 }).replace(/</g,'\\u003c');
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -35,6 +47,8 @@ const websiteSchema = JSON.stringify({
   <meta name="robots" content={robots} />
   <title>{title} | {SITE_NAME}</title>
   {canonical && <link rel="canonical" href={canonical} />}
+  {INDEXABLE && pair && <><link rel="alternate" hreflang="en" href={DOMAIN+'/'}/><link rel="alternate" hreflang="de" href={DOMAIN+'/de/'}/></>}
+  <meta property="og:locale" content={de?"de_DE":"en_US"}/>
   <meta property="og:site_name" content={SITE_NAME} />
   <meta name="twitter:card" content="summary" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,27 +64,38 @@ const websiteSchema = JSON.stringify({
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header class="site-header">
+  <a class="skip-link" href="#main-content">{de?"Zum Hauptinhalt":"Skip to main content"}</a>
+  <header class:list={["site-header",de&&"localized-header"]}>
     <div class="container nav-bar">
-      <a href="/" class="brand" aria-label="Number Spinner home"><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
-      <span class="header-meta">Free & private</span>
-      <nav class="nav-links" aria-label="Main menu">
-        <a href="/random-number-wheel/">Number picker</a>
-        <a href="/tools/">All tools</a>
-        <a class="nav-cta" href="/#start">Start spinning ↗</a>
+      <a href={de?"/de/":"/"} class="brand" aria-label={de?"Number Spinner Startseite":"Number Spinner home"} aria-current={pair?"page":undefined}><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
+      <span class="header-meta">{de?"Kostenlos & privat":"Free & private"}</span>
+      <nav class="nav-links" aria-label={de?"Hauptmenü":"Main menu"}>
+        {de?germanTools.map(tool=><a href={tool.path} aria-current={path===tool.path?"page":undefined}>{tool.label}</a>):<><a href="/random-number-wheel/" aria-current={path==="/random-number-wheel/"?"page":undefined} data-current-section={numberSection?"true":undefined}>Number picker</a><a href="/tools/" aria-current={path==="/tools/"?"page":undefined} data-current-section={otherToolSection?"true":undefined}>All tools</a><a class="nav-cta" href="/#start">Start spinning ↗</a></>}
+      </nav>
+      <nav id="language-nav" class="locale-nav" aria-label={de?"Sprache":"Language"}>
+        <a href={other} lang={de?"en":"de"} data-locale-choice={pair?"":undefined} data-language-fallback={!pair?"":undefined} data-language-destination={pair?"alternate":yesNoPair?"manual-tool":"directory"} title={switchDescription} aria-label={switchLabel+(switchContext?" · "+switchContext:"")+" — "+switchDescription}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          <span class="locale-label"><span>{switchLabel}</span>{switchContext&&<small lang={lang}>{switchContext}</small>}</span>
+        </a>
       </nav>
     </div>
   </header>
+  {path==='/' && <aside id="language-notice" class="locale-notice container" hidden><p data-locale-message></p><a data-locale-accept></a><button type="button" data-locale-dismiss></button></aside>}
   <main id="main-content" tabindex="-1"><slot /></main>
   <footer class="site-footer">
     <div class="container foot-flex">
       <div>
-        <a href="/" class="brand" aria-label="Number Spinner home"><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
-        <p>Little decisions, more fun.<br />Private browser-based random wheels, no signup needed.</p><p><a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a></p>
+        <a href={de?"/de/":"/"} class="brand" aria-label={de?"Number Spinner Startseite":"Number Spinner home"}><span class="brand-mark" aria-hidden="true">✳</span><span>Number Spinner</span></a>
+        <p>{de?"Kleine Entscheidungen, mehr Spaß.":"Little decisions, more fun."}<br />{de?"Zufallsräder im Browser, ohne Anmeldung.":"Private browser-based random wheels, no signup needed."}</p><p><a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a></p>
       </div>
-      <nav aria-label="Footer navigation"><a href="/tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav>
+      <nav aria-label={de?"Weitere Informationen":"Footer navigation"}>{de?<>{germanTools.map(tool=><a href={tool.path}>{tool.label}</a>)}<a href="/about/">Über uns (EN)</a><a href="/privacy/">Datenschutz (EN)</a><a href="/terms/">Nutzungsbedingungen (EN)</a><a href="/contact/">Kontakt (EN)</a></>:<><a href="/tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></>}</nav>
     </div>
   </footer>
+<script>
+import {mountLanguagePreference,writePreference} from '../lib/locale-preference.mjs';
+const navigation=document.querySelector('#language-nav');
+mountLanguagePreference({primary:'en',navigation,notice:document.querySelector('#language-notice'),messages:{de:{message:'Möchtest du das Glücksrad auf Deutsch nutzen?',accept:'Auf Deutsch wechseln',dismiss:'Weiter auf Englisch'}}});
+navigation?.querySelector<HTMLAnchorElement>('[data-language-fallback]')?.addEventListener('click',function(){try{writePreference(window.localStorage,this.lang)}catch{}});
+</script>
 </body>
 </html>

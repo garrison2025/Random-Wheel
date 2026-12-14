@@ -1,3 +1,4 @@
+import {germanWheelMessage,germanDecisionLabel} from '../lib/german-copy';
 
 import {numberChoices, parseExclusions, parseEntries, pickEntry, secureIndex, drawIndices, shuffleSecure, type Entry} from '../lib/random';
 import {historyAsCsv,historyAsText} from '../lib/export';
@@ -41,6 +42,10 @@ function init(root: HTMLElement) {
   const isYesNo=kind==='yesno';
   const isWords=kind==='words';
   const isNumbers=kind==='numbers';
+  const de=root.dataset.locale==='de';
+  const t=(message:string,error=false)=>de?germanWheelMessage(message,error):message;
+  const displayLabel=(label:string)=>de&&isYesNo?germanDecisionLabel(label):label;
+  const numberFormat=new Intl.NumberFormat(de?'de-DE':'en-US',{maximumFractionDigits:4,minimumFractionDigits:4,useGrouping:false});
   wrap.classList.toggle('is-word-wheel',isWords);
   wrap.classList.toggle('is-letter-wheel',isLetters);
   let mode:'quick'|'spin'=isNumbers?'quick':'spin';
@@ -61,7 +66,7 @@ function init(root: HTMLElement) {
   // The applied selection policy must match the pool represented by pickedIndices.
   let appliedRemove=get<HTMLInputElement>(root,'[data-role="remove"]')?.checked ?? false;
   // Number presets must not inherit a custom range saved on a different URL.
-  const savedKey='wheelcanvas.v1.'+(isCustom?'custom':isLetters?'letters':isYesNo?'yesno':isWords?'words':'numbers'+(location.pathname==='/random-number-wheel/'?'':'.'+location.pathname.replace(/[^a-z0-9]+/gi,'_')));
+  const savedKey=(root.dataset.nameWheel==='true'?'wheelcanvas.v1.names.de.':'wheelcanvas.v1.')+(isCustom?'custom':isLetters?'letters':isYesNo?'yesno':isWords?'words':'numbers'+(location.pathname==='/random-number-wheel/'?'':'.'+location.pathname.replace(/[^a-z0-9]+/gi,'_')));
   const speedMs=()=>{
     const choice=asValue(get(root,'[data-role="speed"]'));
     return choice==='fast'?1600:choice==='slow'?5500:3600;
@@ -75,7 +80,7 @@ function init(root: HTMLElement) {
     render();
   }
 
-  const status=(message:string,error=false)=>{ feedback.textContent=message;feedback.classList.toggle('error',error); };
+  const status=(message:string,error=false)=>{ feedback.textContent=t(message,error);feedback.classList.toggle('error',error); };
   const clearSparks=()=>{
     window.clearTimeout(sparkTimer);
     sparks?.replaceChildren();
@@ -120,9 +125,9 @@ function init(root: HTMLElement) {
     const quantity=Number(asValue(get(root,'[data-role="batch"]')));
     const batch=(isNumbers||isLetters||isWords) && Number.isSafeInteger(quantity) && quantity>1 && quantity<=100;
     const plural=isNumbers?'numbers':isLetters?'letters':'words';
-    pickButton.textContent=batch?'⚡ Pick '+quantity+' '+plural:mode==='quick'?'⚡ Pick instantly':'✳ Spin the wheel';
-    if(centerLabel) centerLabel.textContent=batch||mode==='quick'?'PICK':'SPIN';
-    if(centerButton)centerButton.setAttribute('aria-label',batch?'Pick '+quantity+' '+plural:mode==='quick'?'Pick a random result':'Spin the wheel');
+    pickButton.textContent=batch?'⚡ Pick '+quantity+' '+plural:t(mode==='quick'?'⚡ Pick instantly':'✳ Spin the wheel');
+    if(centerLabel) centerLabel.textContent=t(batch||mode==='quick'?'PICK':'SPIN');
+    if(centerButton)centerButton.setAttribute('aria-label',batch?'Pick '+quantity+' '+plural:t(mode==='quick'?'Pick a random result':'Spin the wheel'));
   };
   const readChoices=():Entry[]=>{
     if(isCustom) return parseEntries(asValue(get(root,'[data-role="entries"]')));
@@ -147,21 +152,21 @@ function init(root: HTMLElement) {
   };
   function renderHistory() {
     history.textContent='';
-    if (!winningHistory.length) {history.textContent='Your recent picks will appear here.';return;}
+    if (!winningHistory.length) {history.textContent=t('Your recent picks will appear here.');return;}
     const title=document.createElement('strong');
     title.className='history-title';
-    title.textContent='Recent picks';
+    title.textContent=t('Recent picks');
     history.append(title);
     for(const item of winningHistory.slice(0,8)){
       const chip=document.createElement('span');
       chip.className='history-chip';
-      chip.textContent=item;
+      chip.textContent=displayLabel(item);
       history.append(chip);
     }
     if(winningHistory.length>8){
       const more=document.createElement('span');
       more.className='history-more';
-      more.textContent='+'+(winningHistory.length-8)+' more';
+      more.textContent='+'+(winningHistory.length-8)+(de?' weitere':' more');
       history.append(more);
     }
   }
@@ -172,7 +177,7 @@ function init(root: HTMLElement) {
     if(instantCopy)instantCopy.disabled=true;
     if(instantCopyFeedback)instantCopyFeedback.textContent='';
     clearSparks();
-    result.textContent='Ready when you are';
+    result.textContent=t('Ready when you are');
     if(instantResult)instantResult.textContent='—';
     resultCard?.classList.remove('is-picked');
     renderHistory();status(invalidDraft?'Round reset. Fix settings before drawing.':message,invalidDraft);
@@ -192,24 +197,24 @@ function init(root: HTMLElement) {
     const total=active.reduce((sum,v)=>sum+v.entry.weight,0);
     list.replaceChildren();
     if(!active.length){
-      caption.textContent='No eligible tickets remain. Start over to begin a new round.';
+      caption.textContent=t('No eligible tickets remain. Start over to begin a new round.');
       return;
     }
     if(invalidDraft){
-      caption.textContent='The draft is invalid. The last valid pool and no-repeat history are preserved; drawing is paused.';
+      caption.textContent=t('The draft is invalid. The last valid pool and no-repeat history are preserved; drawing is paused.');
     }else if(active.length>100 && active.every(v=>v.entry.weight===active[0]!.entry.weight)){
       caption.textContent=active.length+' eligible tickets · each has a 1/'+active.length+' chance ('+(100/active.length).toFixed(4)+'%). The simplified wheel is decorative; every eligible ticket remains in the draw.';
       return;
     }else if(active.length>100){
       caption.textContent='Showing the first 100 of '+active.length+' eligible tickets. Probabilities are calculated against the full active pool.';
     }else{
-      caption.textContent=active.length+' eligible tickets · exact chance per ticket, recalculated after each no-repeat draw.';
+      caption.textContent=active.length+(de?' verfügbare Lose · genaue Chance pro Los, nach jeder Ziehung ohne Wiederholung neu berechnet.':' eligible tickets · exact chance per ticket, recalculated after each no-repeat draw.');
     }
     active.slice(0,100).forEach(({entry,index})=>{
       const item=document.createElement('li');
       // Duplicate names are independent tickets; show their original ticket indices.
       const percentage=(entry.weight/total*100).toFixed(4);
-      item.textContent='#'+(index+1)+' '+entry.label+' — weight '+entry.weight+'/'+total+' · '+percentage+'%';
+      item.textContent='#'+(index+1)+' '+displayLabel(entry.label)+(de?' — Gewicht ':' — weight ')+entry.weight+'/'+total+' · '+(de?numberFormat.format(entry.weight/total*100):percentage)+'%';
       list.append(item);
     });
   }
@@ -219,24 +224,24 @@ function init(root: HTMLElement) {
     const active=activeChoices();
     renderProbabilities();
     const total=active.reduce((s,a)=>s+a.entry.weight,0);
-    counter.textContent=active.length + (active.length===1?' active choice':' active choices');
+    counter.textContent=active.length + (de?(active.length===1?' verfügbarer Eintrag':' verfügbare Einträge'):(active.length===1?' active choice':' active choices'));
     disc.textContent='';
     const abstract=active.length>36;
     wrap.classList.toggle('is-abstract',abstract);
     if (!active.length) {
-      disc.style.background='#dce1f1';overlay.textContent='No available choices';
-      if(invalidDraft){counter.textContent='Fix settings to continue';overlay.textContent='Invalid settings · round paused';}
+      disc.style.background='#dce1f1';overlay.textContent=t('No available choices');
+      if(invalidDraft){counter.textContent=t('Fix settings to continue');overlay.textContent=t('Invalid settings · round paused');}
       return;
     }
     if(abstract){
       const bands=12;
       disc.style.background='conic-gradient('+Array.from({length:bands},(_,i)=>COLORS[i%COLORS.length]+' '+(i*100/bands)+'% '+((i+1)*100/bands)+'%').join(',')+')';
-      overlay.textContent=active.length+' eligible choices · decorative display only';
-      if(invalidDraft){counter.textContent='Fix settings to continue';overlay.textContent='Invalid settings · round paused';}
+      overlay.textContent=active.length+(de?' verfügbare Einträge · vereinfachte Darstellung':' eligible choices · decorative display only');
+      if(invalidDraft){counter.textContent=t('Fix settings to continue');overlay.textContent=t('Invalid settings · round paused');}
       return;
     }
     // Restore a valid label after an empty or simplified candidate pool.
-    overlay.textContent=isNumbers?'All eligible numbers included':'All eligible choices included';
+    overlay.textContent=t(isNumbers?'All eligible numbers included':'All eligible choices included');
     let degree=0;
     const stops:string[]=[];
     for(let i=0;i<active.length;i++){
@@ -247,7 +252,7 @@ function init(root: HTMLElement) {
         const at=(start+size/2)*Math.PI/180;
         const label=document.createElement('span');
         label.className='wheel-label';
-        label.textContent=active[i]!.entry.label;
+        label.textContent=displayLabel(active[i]!.entry.label);
         const color=COLORS[i%COLORS.length]!;
         const r=parseInt(color.slice(1,3),16)/255,g=parseInt(color.slice(3,5),16)/255,b=parseInt(color.slice(5,7),16)/255;
         const luminance=[r,g,b].map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
@@ -261,7 +266,7 @@ function init(root: HTMLElement) {
       }
     }
     disc.style.background='conic-gradient('+stops.join(',')+')';
-    if(invalidDraft){counter.textContent='Fix settings to continue';overlay.textContent='Invalid settings · round paused';}
+    if(invalidDraft){counter.textContent=t('Fix settings to continue');overlay.textContent=t('Invalid settings · round paused');}
   }
   function refresh(){
     if(isWords){
@@ -291,8 +296,8 @@ function init(root: HTMLElement) {
           // still describe the original pool. Do not repaint its now-removed
           // winning sector until the next spin starts, or the pointer would
           // appear to indicate a different choice than the displayed result.
-          counter.textContent=activeChoices().length+' choices remaining';
-          overlay.textContent=isNumbers?'All eligible numbers included':'All eligible choices included';
+          counter.textContent=activeChoices().length+(de?' verbleibende Einträge':' choices remaining');
+          overlay.textContent=t(isNumbers?'All eligible numbers included':'All eligible choices included');
           renderProbabilities();
         }else render();
         status('Previous round restored. Unpicked entries are still available.');
@@ -303,10 +308,10 @@ function init(root: HTMLElement) {
       // suspend new draws until the user fixes the draft input.
       invalidDraft=true;
       syncDrawAvailability();
-      counter.textContent='Fix settings to continue';
-      overlay.textContent='Invalid settings · round paused';
+      counter.textContent=t('Fix settings to continue');
+      overlay.textContent=t('Invalid settings · round paused');
       const probabilityCaption=get<HTMLElement>(root,'[data-role="probability-caption"]');
-      if(probabilityCaption)probabilityCaption.textContent='The draft is invalid. Your last valid candidate pool and no-repeat history are preserved; drawing is paused.';
+      if(probabilityCaption)probabilityCaption.textContent=t('The draft is invalid. Your last valid candidate pool and no-repeat history are preserved; drawing is paused.');
       status(error instanceof Error?error.message:'Invalid choices.',true);
       return false;
     }
@@ -315,8 +320,8 @@ function init(root: HTMLElement) {
     winningHistory.unshift(label);if(winningHistory.length>1000)winningHistory.pop();
     latestDraw=[label];
     if(instantCopyFeedback)instantCopyFeedback.textContent='';
-    result.textContent=label;
-    if(instantResult)instantResult.textContent=label;
+    result.textContent=displayLabel(label);
+    if(instantResult)instantResult.textContent=displayLabel(label);
     resultCard?.classList.remove('is-picked');
     // Restart a subtle reveal animation for successive draws.
     void resultCard?.offsetWidth;
@@ -329,7 +334,7 @@ function init(root: HTMLElement) {
     if(mode==='quick' || !removeWinner) render();
     else {
       holdLastSpinFrame=true;
-      counter.textContent=activeChoices().length+' choices remaining';
+      counter.textContent=activeChoices().length+(de?' verbleibende Einträge':' choices remaining');
       renderProbabilities();
     }
     setBusy(false);
@@ -377,7 +382,7 @@ function init(root: HTMLElement) {
       const chosen=active[selected]!;
       setBusy(true);
       resultCard?.classList.remove('is-picked');
-      result.textContent=mode==='spin'?'Spinning…':'Picking…';
+      result.textContent=t(mode==='spin'?'Spinning…':'Picking…');
       status(mode==='spin'?'Spinning…':'Picking…');
       if(mode==='quick'){
         showWinner(chosen.entry.label,chosen.index);
@@ -437,7 +442,7 @@ function init(root: HTMLElement) {
     }catch{status('Fullscreen is not supported here.',true);}
   });
   document.addEventListener('fullscreenchange',()=>{
-    if(fullscreenButton) fullscreenButton.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Toggle fullscreen wheel');
+    if(fullscreenButton) fullscreenButton.setAttribute('aria-label',t(document.fullscreenElement?'Exit fullscreen':'Toggle fullscreen wheel'));
   });
   get<HTMLInputElement>(root,'[data-role="batch"]')?.addEventListener('input',updateModeLabels);
   root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
@@ -481,9 +486,10 @@ function init(root: HTMLElement) {
   });
   wrap.addEventListener('pointercancel',()=>{swipeStart=null;});
   const templates:Record<string,string>={
-    teams:'Team A\nTeam B\nTeam C\nTeam D',
-    lunch:'Pizza\nSushi\nTacos\nPasta\nBurgers\nSalad',
-    yesno:'Yes\nNo'
+    teams:de?'Team A\nTeam B\nTeam C\nTeam D':'Team A\nTeam B\nTeam C\nTeam D',
+    lunch:de?'Pizza\nSushi\nTacos\nNudeln\nBurger\nSalat':'Pizza\nSushi\nTacos\nPasta\nBurgers\nSalad',
+    yesno:de?'Ja\nNein':'Yes\nNo',
+    names:'Anna\nBen\nClara\nDavid\nEmma\nFelix'
   };
   root.querySelectorAll<HTMLButtonElement>('[data-template]').forEach(button=>{
     button.addEventListener('click',()=>{
@@ -515,8 +521,8 @@ function init(root: HTMLElement) {
   });
   function downloadResults(type:'csv'|'txt'){
     if(!winningHistory.length){status('Draw a result before exporting.');return;}
-    const ordered=[...winningHistory].reverse();
-    const content=type==='csv'?historyAsCsv(ordered):historyAsText(ordered);
+    const ordered=[...winningHistory].reverse().map(displayLabel);
+    const content=type==='csv'?historyAsCsv(ordered,de?'de':'en'):historyAsText(ordered);
     const blob=new Blob([content],{type:type==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});
     const url=URL.createObjectURL(blob);
     const link=document.createElement('a');
@@ -601,7 +607,7 @@ function init(root: HTMLElement) {
   });
   get<HTMLButtonElement>(root,'[data-action="copy"]')?.addEventListener('click',async()=>{
     if(!winningHistory.length){status('Draw a result first.');return;}
-    try{await navigator.clipboard.writeText(winningHistory.join('\n'));status('Results copied.');}
+    try{await navigator.clipboard.writeText(winningHistory.map(displayLabel).join('\n'));status('Results copied.');}
     catch{status('Copy is unavailable. Select the history and copy manually.',true);}
   });
   function config(){
@@ -801,10 +807,10 @@ function init(root: HTMLElement) {
       pendingShareUrl=canShare?location.origin+location.pathname+location.search+'#wheel='+encoded:'';
       const typeLabel=isCustom?'Custom wheel':isNumbers?'Number range':isLetters?'Letter wheel':isWords?'Word wheel':'Yes / No wheel';
       const batch=(isNumbers||isLetters||isWords)?' · batch '+String(current.batch):'';
-      shareSummary!.textContent=typeLabel+' · '+String(current.mode||mode)+' mode'+batch+' · '+(current.remove?'remove winners':'keep winners');
+      shareSummary!.textContent=de?(isYesNo?'Ja-Nein-Rad':'Eigenes Rad')+' · '+(mode==='quick'?'Sofortauswahl':'Drehen')+' · '+(current.remove?'Gezogene entfernen':'Gezogene behalten'):typeLabel+' · '+String(current.mode||mode)+' mode'+batch+' · '+(current.remove?'remove winners':'keep winners');
       if(isCustom){
         const lines=String(current.entries).split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-        shareSample!.textContent=lines.length+' custom entries. Preview: '+lines.slice(0,6).join(' · ')+(lines.length>6?' · …':'');
+        shareSample!.textContent=lines.length+(de?' eigene Einträge. Vorschau: ':' custom entries. Preview: ')+lines.slice(0,6).join(' · ')+(lines.length>6?' · …':'');
       }else if(isNumbers){
         shareSample!.textContent='Range '+String(current.min)+'–'+String(current.max)+' · step '+String(current.step)+' · exclusions: '+(String(current.excluded||'none'));
       }else if(isLetters){
@@ -812,14 +818,14 @@ function init(root: HTMLElement) {
       }else if(isWords){
         shareSample!.textContent='Word collection: '+String(current.wordCategory)+(current.wordCategory==='custom'?' · '+String(current.wordCustom).split(/\r?\n/).length+' custom lines':'');
       }else{
-        shareSample!.textContent='Decision options: '+String(current.decisionMode);
+        shareSample!.textContent=de?'Antwortoptionen: '+(current.decisionMode==='yesnomaybe'?'Ja / Nein / Vielleicht':'Ja / Nein'):'Decision options: '+String(current.decisionMode);
       }
       confirmShare!.disabled=!canShare;
       if(shareUrlInput)shareUrlInput.value=pendingShareUrl;
       if(exportFromShare)exportFromShare.hidden=canShare;
-      shareWarning!.textContent=canShare
+      shareWarning!.textContent=t(canShare
         ? 'This link stores the setup in its URL fragment. Anyone with the link can read custom choices. Do not share private names or student lists.'
-        : 'This setup is too large for a reliable share link. Use Export setup JSON instead; the file stays on your device.';
+        : 'This setup is too large for a reliable share link. Use Export setup JSON instead; the file stays on your device.');
       if(shareDialog && typeof shareDialog.showModal==='function')shareDialog.showModal();
       else status('Share preview is unavailable in this browser.',true);
     }catch(error){status(error instanceof Error?error.message:'Could not prepare share preview.',true);}

@@ -6,6 +6,7 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {liveEvidence} from './seo-live-evidence.mjs';
+import {navigationProblems} from './navigation-contract.mjs';
 const ROOT = 'https://numberspinner.com';
 const HOST = 'numberspinner.com';
 const PAGE_ALIAS = 'https://random-wheel-58c.pages.dev';
@@ -15,7 +16,8 @@ const approved = [
   '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
   '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/',
   '/tools/', '/about/',
-  '/privacy/', '/terms/', '/contact/'
+  '/privacy/', '/terms/', '/contact/',
+  '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
 ];
 const held = [
   '/random-word-wheel/', '/random-letter-wheel/', '/yes-or-no-wheel/',
@@ -53,6 +55,13 @@ async function checkPage(path,indexable){
     const xRobots=response.headers.get('x-robots-tag')||'';
     const robots=getMeta(body,'robots').toLowerCase();
     const canonicals=getCanonical(body);
+    const navProblems=navigationProblems(body,path);
+    report(label+' navigation contract',navProblems.length===0,navProblems.join('; '));
+    const lang=path.startsWith('/de/')?'de':'en';
+    report(label+' language',attr((body.match(/<html\b[^>]*>/i)||[])[0],'lang')===lang);
+    const alternates=(body.match(/<link\b[^>]*>/gi)||[]).filter(t=>attr(t,'rel')==='alternate'&&attr(t,'hreflang'));
+    if(path==='/'||path==='/de/')report(label+' genuine reciprocal locale pair',alternates.length===2&&['en','de'].every(code=>alternates.some(t=>attr(t,'hreflang')===code&&attr(t,'href')===ROOT+(code==='en'?'/':'/de/'))));
+    else report(label+' no false language alternates',alternates.length===0);
     report(label+' HTTP',response.status===200,'status '+response.status);
     report(label+' title & H1',/<title\b[^>]*>[^<]+<\/title>/i.test(body)&&/<h1\b[^>]*>/i.test(body));
     report(label+' robots',indexable

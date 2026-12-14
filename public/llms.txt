@@ -13,6 +13,11 @@
 - [Random Number 1–8](https://numberspinner.com/random-number-wheel/1-8/): Assign up to eight teams to unique stations.
 - [Random Number 1–30](https://numberspinner.com/random-number-wheel/1-30/): Absent-aware roll-call and full order export.
 
+## Deutsch
+- [Glücksrad online](https://numberspinner.com/de/): Eigenes Zufallsrad mit Gewichten und Ziehung ohne Wiederholung.
+- [Ja-Nein-Generator](https://numberspinner.com/de/ja-nein-generator/): Faire Zufallsauswahl mit optionalem Vielleicht.
+- [Namensrad](https://numberspinner.com/de/namensrad/): Namen aus einer eigenen Liste ziehen.
+
 ## Explanations and policies
 - [All tools](https://numberspinner.com/tools/): Select a tool by task.
 - [Methodology](https://numberspinner.com/about/): Browser Web Crypto, unbiased integer draws, weights, repeats and limitations, with code links.

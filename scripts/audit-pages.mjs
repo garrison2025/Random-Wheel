@@ -4,6 +4,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { navigationProblems } from './navigation-contract.mjs';
 
 const approved = [
   '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
@@ -11,8 +12,12 @@ const approved = [
   '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
   '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/',
   '/tools/', '/about/',
-  '/privacy/', '/terms/', '/contact/'
+  '/privacy/', '/terms/', '/contact/',
+  '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
 ];
+const scope=JSON.parse(readFileSync('docs/german-language-scope.json','utf8'));
+const approvedGerman=['/de/','/de/ja-nein-generator/','/de/namensrad/'];
+if(scope.origin!=='https://numberspinner.com'||scope.actor!=='owner'||scope.decision!=='approve'||scope.locale!=='de'||scope.country!=='DE'||!scope.reference||!scope.instructionRef||scope.routes.length!==approvedGerman.length||!approvedGerman.every(p=>scope.routes.some(row=>row.path===p&&row.status==='approved'&&row.family&&row.query))||JSON.stringify(approved.filter(p=>p.startsWith('/de/')))!==JSON.stringify(approvedGerman))throw Error('German publish scope must match the three owner-approved routes');
 const held = [
   '/random-word-wheel/', '/random-letter-wheel/', '/yes-or-no-wheel/',
   ...[2, 7, 10, 15, 50, 200, 1000, 10000]
@@ -204,7 +209,15 @@ for (const route of all) {
   }
 
   if (!/^<!doctype html>/i.test(html.trimStart())) fail(route, 'Missing HTML5 doctype');
-  if (!/<html\s[^>]*lang=["']en["']/i.test(html)) fail(route, 'Expected English html lang');
+  const lang=route.startsWith('/de/')?'de':'en';
+  if(!tags(html,'html').some(tag=>attr(tag,'lang')===lang))fail(route,'Wrong document language');
+  const alternateLinks=links.filter(t=>attr(t,'rel')==='alternate'&&attr(t,'hreflang'));
+  const paired=route==='/'||route==='/de/';
+  if(liveMode&&paired){
+    if(alternateLinks.length!==2||!['en','de'].every(code=>alternateLinks.some(t=>attr(t,'hreflang')===code&&attr(t,'href')===site+(code==='en'?'/':'/de/'))))fail(route,'Incorrect reciprocal locale pair');
+  }else if(alternateLinks.length)fail(route,'Unapproved or noindex hreflang');
+  for(const problem of navigationProblems(html,route))fail(route,problem);
+  if(lang==='de'&&(!html.includes('data-locale="de"')||!['/de/','/de/ja-nein-generator/','/de/namensrad/'].every(p=>html.includes('href="'+p+'"'))))fail(route,'Incomplete German workbench or navigation');
   if (!title) fail(route, 'Missing document title');
   if (headings.length !== 1) fail(route, 'Expected exactly one H1, found ' + headings.length);
   if (!desc || desc.length < 45) fail(route, 'Missing or uninformative description');
