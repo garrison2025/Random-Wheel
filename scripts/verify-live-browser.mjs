@@ -63,8 +63,9 @@ try{
   }
   {
    const path='/random-number-wheel/1-100/',revision=await load(path);
-   await page.locator('[data-action=instant-pick]').click();
-   const number=Number(await page.locator('[data-role=instant-result]').textContent());
+   // The extra instant panel is deliberately mobile-only; exercise each visible UI.
+   await page.locator(profile==='mobile'?'[data-action=instant-pick]':'[data-action=pick]').click();
+   const number=Number(await page.locator(profile==='mobile'?'[data-role=instant-result]':'[data-role=result]').textContent());
    assert.ok(Number.isInteger(number)&&number>=1&&number<=100);
    assert.deepEqual(errors,[]);
    observations.push({profile,path,revision,check:'instant number, mobile width, no JS errors'});
