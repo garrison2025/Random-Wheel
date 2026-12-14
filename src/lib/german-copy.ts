@@ -106,6 +106,7 @@ export function germanWheelMessage(message:string,error=false):string{
  if(message.startsWith('Setup JSON was not imported: '))return 'JSON-Datei nicht importiert: '+germanWheelMessage(message.slice('Setup JSON was not imported: '.length),true);
  if(message.startsWith('Saved or shared setup was invalid;'))return 'Gespeicherte oder geteilte Einstellungen waren ungültig. Standardwerte wiederhergestellt.';
  if(message.startsWith('Invalid ')&&message.includes(' value in '))return 'Ungültiger Wert in den Einstellungen.';
+ if(message==='Check settings')return 'Einstellungen prüfen';
  return error?'Die Aktion ist fehlgeschlagen. Prüfe deine Eingaben und Einstellungen.':message;
 }
 export function germanDecisionLabel(value:string):string{return value==='Yes'?'Ja':value==='No'?'Nein':value==='Maybe'?'Vielleicht':value;}
