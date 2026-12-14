@@ -1,0 +1,55 @@
+name: Prepare audited dependency lock and accepted baseline (one-time)
+on:
+  push:
+    branches: ['fix/full-site-audit-20261214']
+    paths: ['.github/workflows/prepare-audit-lock-once.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/fix/full-site-audit-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Resolve and lock the two open-source local font packages
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact @fontsource-variable/dm-sans@5 @fontsource-variable/plus-jakarta-sans@5
+          npm ci --ignore-scripts --no-audit --no-fund
+          test -f node_modules/@fontsource-variable/dm-sans/wght.css
+          test -f node_modules/@fontsource-variable/plus-jakarta-sans/wght.css
+          node -e 'for(const p of ["dm-sans","plus-jakarta-sans"]){const x=require("./node_modules/@fontsource-variable/"+p+"/package.json"); console.log(p,x.version,x.license); if(x.license!=="OFL-1.1")process.exit(1)}'
+      - name: Accept the already reviewed 18-route production evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 49185989051 --name official-domain-audit-report --dir "$RUNNER_TEMP/accepted"
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"accepted/qa-seo-drift/seo-live.json"
+          raw=p.read_bytes()
+          digest=hashlib.sha256(raw).hexdigest()
+          assert digest=="4894a451d17dc1c5e4060ccb96ac692c61c322df4ff647d48fd07495a34e19ca",digest
+          data=json.loads(raw)
+          assert data["status"]=="PASS" and data["production"]=="https://numberspinner.com"
+          expected={"/","/about/","/contact/","/de/","/de/ja-nein-generator/","/de/namensrad/","/privacy/","/random-number-wheel/","/terms/","/tools/"}|{f"/random-number-wheel/1-{n}/" for n in [3,4,5,6,8,20,30,100]}
+          assert len(data["pages"])==18 and {p["route"] for p in data["pages"]}==expected
+          for x in data["pages"]:
+              assert x["http_status"]==200 and x["canonical"]==[data["production"]+x["route"]] and x["sitemap_listed"] is True
+          data["provenance"]={"run_id":49185989051,"artifact_id":16706116675,"artifact_entry":"qa-seo-drift/seo-live.json","source_sha256":digest,"source_commit":"08ab3e3eddd7c2e03da06dd4316fb678a50d20a1","verified_on":"2026-12-14","source_url":"https://github.com/garrison2025/Random-Wheel/actions/runs/49185989051"}
+          pathlib.Path("tests/seo-baseline.live.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")
+          PY
+      - name: Commit generated lock and accepted evidence on this audit branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json tests/seo-baseline.live.json
+          git diff --cached --stat
+          git commit -m 'build: lock dependencies and accept verified 18-route baseline'
+          git push origin HEAD:refs/heads/fix/full-site-audit-20261214
