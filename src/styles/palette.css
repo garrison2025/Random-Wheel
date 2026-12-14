@@ -104,7 +104,9 @@ html,body{background:var(--paper);color:var(--ink)}
 .result-value{color:#f9fbff}
 .result-icon{background:#2f4161;border-color:#5a708f;color:#ced7ff}
 .primary{background:#dce4ff;border-color:#ebefff;color:#243354;box-shadow:0 5px 0 #a7b5e5}
-.primary:hover:not(:disabled){background:#f0f3ff;color:#243354;box-shadow:0 7px 0 #a7b5e5}
+/* Keep the primary hit target stationary between repeated draws, including WebKit. */
+.primary{transition:background .18s,box-shadow .18s,color .18s}
+.primary:hover:not(:disabled){background:#f0f3ff;color:#243354;box-shadow:0 7px 0 #a7b5e5;transform:none}
 .action-bar .secondary{background:#2d3b56;border-color:#52647d;color:#edf2ff}
 .action-bar .secondary:hover{background:#3c4e6d;color:#fff}
 .stage:fullscreen{background:#172239}
