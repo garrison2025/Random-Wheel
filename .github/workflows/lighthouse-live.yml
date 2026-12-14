@@ -22,10 +22,16 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 20); do
-            if curl -fsS --max-time 15 "https://numberspinner.com/?audit=$GITHUB_SHA" | grep -Fq "name=\"number-spinner-deployment\" content=\"$GITHUB_SHA\""; then exit 0; fi
+            if curl -fsS --max-time 15 "https://numberspinner.com/?audit=$GITHUB_SHA" -o /tmp/lighthouse-home.html && grep -Fq "name=\"number-spinner-deployment\" content=\"$GITHUB_SHA\"" /tmp/lighthouse-home.html; then exit 0; fi
             sleep 12
           done
           exit 1
+      - name: Install locked dependencies for live browser smoke
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for live browser smoke
+        run: npx playwright install --with-deps chromium
+      - name: Verify live browser functionality on desktop and mobile
+        run: node scripts/verify-live-browser.mjs
       - name: Check installed Chrome
         shell: bash
         run: |
@@ -54,5 +60,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: lighthouse-live-report
-          path: lighthouse-live.json
+          path: |
+            lighthouse-live.json
+            live-browser-evidence/
           if-no-files-found: warn
