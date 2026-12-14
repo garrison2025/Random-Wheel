@@ -6,6 +6,7 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {liveEvidence} from './seo-live-evidence.mjs';
+import {navigationProblems} from './navigation-contract.mjs';
 const ROOT = 'https://numberspinner.com';
 const HOST = 'numberspinner.com';
 const PAGE_ALIAS = 'https://random-wheel-58c.pages.dev';
@@ -54,6 +55,8 @@ async function checkPage(path,indexable){
     const xRobots=response.headers.get('x-robots-tag')||'';
     const robots=getMeta(body,'robots').toLowerCase();
     const canonicals=getCanonical(body);
+    const navProblems=navigationProblems(body,path);
+    report(label+' navigation contract',navProblems.length===0,navProblems.join('; '));
     const lang=path.startsWith('/de/')?'de':'en';
     report(label+' language',attr((body.match(/<html\b[^>]*>/i)||[])[0],'lang')===lang);
     const alternates=(body.match(/<link\b[^>]*>/gi)||[]).filter(t=>attr(t,'rel')==='alternate'&&attr(t,'hreflang'));
