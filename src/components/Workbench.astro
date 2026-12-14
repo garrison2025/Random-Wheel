@@ -225,14 +225,12 @@ Harmony</textarea>
       <>
         <div class="field">
           <div class="sidebar-label">{tr("02 — THE CHOICES","02 — EINTRÄGE")}</div>
-          <label for="entries-field">{tr("Entries","Einträge")} <span style="font-weight:500;color:#9b979b">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
+          <label for="entries-field">{tr("Entries",nameWheel?"Namen":"Einträge")} <span style="font-weight:500;color:#9b979b">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
           <textarea id="entries-field" data-role="entries" spellcheck="false">{de?"Anna\nBen\nClara\nDavid\nEmma\nFelix":"Alex\nJordan\nTaylor\nMorgan\nCasey\nSam"}</textarea>
           <p class="field-hint">{tr("Give extra weight with","Erhöhe das Gewicht mit")} <strong>| 3</strong> {tr("after a choice.","hinter einem Eintrag.")}</p>
         </div>
         <div class="template-picker" aria-label={tr("Try a sample wheel","Beispielrad ausprobieren")}>
-          <button type="button" data-template="teams">{tr("4 teams","4 Teams")}</button>
-          <button type="button" data-template="lunch">{tr("Lunch ideas","Mittagessen")}</button>
-          <button type="button" data-template="yesno">{tr("Yes / No","Ja / Nein")}</button>
+          {nameWheel?<button type="button" data-template="names">{tr("Example names","Beispielnamen")}</button>:<><button type="button" data-template="teams">{tr("4 teams","4 Teams")}</button><button type="button" data-template="lunch">{tr("Lunch ideas","Mittagessen")}</button><button type="button" data-template="yesno">{tr("Yes / No","Ja / Nein")}</button></>}
         </div>
         <div class="field">
           <button type="button" class="secondary shuffle-action" data-action="shuffle">{tr("⤨ Shuffle entries","⤨ Einträge mischen")}</button>
