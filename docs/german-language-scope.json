@@ -1,0 +1,40 @@
+{
+  "origin": "https://numberspinner.com",
+  "primary": "en",
+  "locale": "de",
+  "country": "DE",
+  "reference": "semrush-de-ultimatesolver-spinthewheel-2026-12",
+  "instructionRef": "owner-approval-2026-12-14-numberspinner-de-three-tools",
+  "routes": [
+    {
+      "family": "custom-wheel",
+      "path": "/de/",
+      "query": "drehrad",
+      "status": "approved",
+      "english": "/"
+    },
+    {
+      "family": "yes-no-wheel",
+      "path": "/de/ja-nein-generator/",
+      "query": "ja nein generator",
+      "status": "approved",
+      "english": "/yes-or-no-wheel/",
+      "englishIndexable": false
+    },
+    {
+      "family": "name-wheel",
+      "path": "/de/namensrad/",
+      "query": "zufallsgenerator namen",
+      "status": "approved",
+      "english": null
+    }
+  ],
+  "excluded": "All other language variants and existing English index-policy changes",
+  "decision": "approve",
+  "actor": "owner",
+  "evidenceGaps": [
+    "Independent entrant traffic unverified",
+    "Actual DE RPM unknown",
+    "Google indexation unknown"
+  ]
+}
