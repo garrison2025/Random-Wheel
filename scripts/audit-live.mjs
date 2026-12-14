@@ -99,7 +99,7 @@ async function checkPage(path,indexable){
       '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
       '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
       '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-      '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
+      '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/', '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
     ]);
     if(geoToolPaths.has(path)){
       const app=applications[0];
@@ -109,6 +109,7 @@ async function checkPage(path,indexable){
         && app?.url===ROOT+path
         && typeof app?.name==='string' && body.includes(app.name)
         && typeof app?.description==='string' && app.description.length>50
+        && app.inLanguage===(path.startsWith('/de/')?'de':'en')
         && app.isAccessibleForFree===true
         && app.applicationCategory==='UtilitiesApplication'
         && app.sameAs==='https://github.com/garrison2025/Random-Wheel'
