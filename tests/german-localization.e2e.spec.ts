@@ -120,18 +120,32 @@ test('Every German menu and language link opens the intended route; footer brand
     for(const target of routes){
       await page.goto(path);
       await page.locator('header .nav-links a[href="'+target+'"]').click();
-      await expect(page).toHaveURL(new RegExp(target.replace(/\\//g,'\\/')+'$'));
+      await expect(page).toHaveURL(new URL(target,page.url()).href);
       await expect(page.locator('html')).toHaveAttribute('lang','de');
     }
     await page.goto(path);
     await page.locator('#language-nav a').click();
-    await expect(page).toHaveURL(new RegExp(expectedLanguage(path).replace(/\\//g,'\\/')+'$'));
+    await expect(page).toHaveURL(new URL(expectedLanguage(path),page.url()).href);
     await expect(page.locator('html')).toHaveAttribute('lang','en');
     await page.goto(path);
     await page.locator('footer .brand').click();
-    await expect(page).toHaveURL(/\\/de\\/$/);
+    await expect(page).toHaveURL(new URL('/de/',page.url()).href);
   }
   await page.goto('/yes-or-no-wheel/');
   await page.locator('#language-nav a').click();
-  await expect(page).toHaveURL(/\\/de\\/ja-nein-generator\\/$/);
+  await expect(page).toHaveURL(new URL('/de/ja-nein-generator/',page.url()).href);
+});
+
+test('Language navigation remains usable without JavaScript',async({browser})=>{
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:850}});
+  const page=await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('#language-notice')).toBeHidden();
+  await page.locator('#language-nav a').click();
+  await expect(page.locator('html')).toHaveAttribute('lang','de');
+  await page.locator('header .nav-links a[href="/de/namensrad/"]').click();
+  await expect(page).toHaveURL(new URL('/de/namensrad/',page.url()).href);
+  await page.locator('#language-nav a').click();
+  await expect(page).toHaveURL(new URL('/tools/',page.url()).href);
+  await context.close();
 });
