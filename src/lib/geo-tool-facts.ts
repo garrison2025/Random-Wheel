@@ -2,13 +2,40 @@
  * A single source for visible facts and matching WebApplication markup.
  * Never label code behavior as independently audited/certified.
  */
-export type GeoTool = 'custom' | 'number-wheel' | 'range';
+export type GeoTool = 'custom' | 'number-wheel' | 'range' | 'de-wheel' | 'de-yesno' | 'de-names';
 export type GeoToolFacts = {
   name:string; path:string; summary:string; outcome:string;
   methods:string; exclusions:string; privacy:string;
   features:string[];
 };
 export function geoToolFacts(kind:GeoTool,max?:number):GeoToolFacts{
+  if(kind==='de-wheel')return {
+    name:'Glücksrad online – eigenes Zufallsrad',path:'/de/',
+    summary:'Erstelle ein eigenes Drehrad mit bis zu 100 Einträgen, etwa Namen, Zahlen oder Aufgaben. Gewichte sind optional.',
+    outcome:'Sofort auswählen zeigt ein Ergebnis direkt an; Rad drehen zeigt das bereits zufällig ausgewählte Ergebnis animiert.',
+    methods:'Bei gleichen positiven Gewichten sind alle Lose gleich wahrscheinlich. Gewicht 3 zählt dreimal so viel wie Gewicht 1; Gewicht 0 schließt ein Los aus. Die Auswahl nutzt Web Crypto.',
+    exclusions:'Ohne Wiederholung wird das gezogene Los aus der laufenden Runde entfernt. Gleiche Namen in mehreren Zeilen sind separate Lose.',
+    privacy:'Liste, Import und Ziehung bleiben im Browser. Freigabelinks enthalten Einträge und Einstellungen im URL-Fragment.',
+    features:['Bis zu 100 eigene Einträge','Optionale Gewichte','Sofortauswahl und Animation','Ziehung ohne Wiederholung','Lokales Speichern und CSV-Export']
+  };
+  if(kind==='de-yesno')return {
+    name:'Ja-Nein-Generator mit Zufallsrad',path:'/de/ja-nein-generator/',
+    summary:'Lass den Zufall zwischen Ja und Nein entscheiden oder füge Vielleicht als dritte Antwort hinzu.',
+    outcome:'Wähle sofort oder drehe das Rad. Best of 3 zählt unabhängige Ziehungen; bei drei Antwortoptionen ist ein Gleichstand möglich.',
+    methods:'Mit zwei Antworten beträgt die Chance bei jeder unabhängigen Ziehung je 50 %. Mit drei Antworten beträgt sie je ein Drittel. Web Crypto liefert die Zufallsauswahl.',
+    exclusions:'Beim Entfernen gezogener Antworten ändert sich die Auswahlmenge. Best of 3 verwendet unabhängige Ziehungen und schaltet die Entfernung aus.',
+    privacy:'Die Frage bleibt im Browser-Tab und wird nicht in den Freigabelink oder die gespeicherten Radeinstellungen aufgenommen.',
+    features:['Ja und Nein','Optional Vielleicht','Sofortauswahl und Animation','Best of 3','Lokale Frage und Rundenzähler']
+  };
+  if(kind==='de-names')return {
+    name:'Namensrad – Namen zufällig ziehen',path:'/de/namensrad/',
+    summary:'Ziehe einen Namen aus deiner eigenen Liste mit bis zu 100 Einträgen, zum Beispiel für Unterricht oder Teams.',
+    outcome:'Ziehe einen Namen direkt oder animiert. Ohne Wiederholung kannst du nacheinander alle verfügbaren Lose auswählen.',
+    methods:'Gleich gewichtete Lose haben dieselbe Chance; Web Crypto bestimmt das Ergebnis vor der Animation. Optionale Gewichte verändern die Chancen.',
+    exclusions:'Mehrfach eingetragene Namen zählen als unterschiedliche Lose. Verwende eindeutige Kürzel, wenn jede Person nur einmal gezogen werden soll.',
+    privacy:'Namenslisten und TXT- oder CSV-Import werden im Browser verarbeitet. Teile keine vertraulichen Namen per Freigabelink.',
+    features:['Eigene Namensliste','TXT- und CSV-Import','Optionale Gewichte','Ziehung ohne Wiederholung','CSV- und TXT-Ergebnisexport']
+  };
   if(kind==='custom'){
     return {
       name:'Spin the Wheel — Custom Choice Picker',path:'/',
@@ -64,5 +91,6 @@ export const LAUNCH_GEO_TOOL_PATHS=[
   '/', '/random-number-wheel/', '/random-number-wheel/1-3/',
   '/random-number-wheel/1-4/', '/random-number-wheel/1-5/',
   '/random-number-wheel/1-6/', '/random-number-wheel/1-20/',
-  '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/'
+  '/random-number-wheel/1-100/', '/random-number-wheel/1-8/', '/random-number-wheel/1-30/',
+  '/de/', '/de/ja-nein-generator/', '/de/namensrad/'
 ] as const;
