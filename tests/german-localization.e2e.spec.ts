@@ -76,6 +76,7 @@ test('German yes/no results, question and round status are localized while stabl
   const tally=await page.locator('[data-tally]').allTextContents();
   expect(tally.reduce((sum,n)=>sum+Number(n),0)).toBe(1);
   await page.locator('[data-role=decision-mode]').selectOption('yesnomaybe');
+  await page.locator('.probability-panel summary').click();
   await expect(page.locator('[data-role=probability-list]')).toContainText('Vielleicht');
 });
 test('German browser preference is advisory; real links, dismissal, and fallback preserve the requested URL',async({browser})=>{
