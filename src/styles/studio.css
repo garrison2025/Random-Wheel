@@ -4,7 +4,7 @@
   --paper:#f7f4ec;--ink:#17182c;--ink2:#25253e;--peach:#ff765a;--lime:#dfff77;--line:#e7e2d7;
 }
 html{background:var(--paper)}
-body{background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;min-width:320px}
+body{background:var(--paper);color:var(--ink);font-family:"DM Sans Variable",system-ui,sans-serif;min-width:320px}
 .container{width:min(1320px,calc(100% - 60px))}
 .site-header{height:76px;position:relative;background:#fcfaf4;border-bottom:1px solid #e9e3d8;backdrop-filter:none}
 .nav-bar{gap:22px}
@@ -23,7 +23,7 @@ body{background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sa
 .hero-home .container{display:flex;align-items:flex-end;justify-content:space-between;gap:25px}
 .hero-copy{max-width:920px}
 .eyebrow{background:#f6dfd5;color:#ba513a;border:1px solid #efc8b9;padding:7px 12px;letter-spacing:.09em;font-weight:850;font-size:.7rem}
-.hero h1{max-width:900px;margin:12px 0 9px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:clamp(2.75rem,5vw,5.1rem);line-height:1.025;letter-spacing:-.075em;color:#16182d;font-weight:850}
+.hero h1{max-width:900px;margin:12px 0 9px;font-family:"Plus Jakarta Sans Variable",system-ui,sans-serif;font-size:clamp(2.75rem,5vw,5.1rem);line-height:1.025;letter-spacing:-.075em;color:#16182d;font-weight:850}
 .hero h1 .highlight{color:#f27054;position:relative}
 .hero p{max-width:650px;font-size:1rem;line-height:1.6;color:#616273}
 .hero-points{gap:10px 20px;margin-top:16px;font-size:.75rem;color:#61626b;font-weight:740}
@@ -36,7 +36,7 @@ body{background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sa
 .panel{border-radius:21px;box-shadow:none}
 .sidebar{order:1;min-width:0;background:#fffdf8;border:1px solid #e8e0d5;padding:25px 25px 22px}
 .sidebar-title-wrap{align-items:flex-start}
-.sidebar-title-wrap h2{font-size:1.5rem;font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.065em;font-weight:830;color:#18182b}
+.sidebar-title-wrap h2{font-size:1.5rem;font-family:"Plus Jakarta Sans Variable",system-ui,sans-serif;letter-spacing:-.065em;font-weight:830;color:#18182b}
 .sidebar-kicker{font-size:.7rem;font-weight:850;letter-spacing:.14em;color:#e2684e;margin-bottom:6px;display:block}
 .sidebar-intro{font-size:.81rem;margin:6px 0 16px;line-height:1.5;color:#77717a}
 .sidebar-label{color:#777177;letter-spacing:.08em;margin:12px 0 9px;font-size:.66rem}
@@ -89,11 +89,11 @@ body{background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sa
 .wheel-disc:after{background:radial-gradient(circle at 35% 24%,#fff5 0,transparent 45%)}
 .rim-light{position:absolute;z-index:4;width:5px;height:5px;border-radius:50%;background:#fff7d6;box-shadow:0 0 5px #ffbd86;transform:translate(-50%,-50%);pointer-events:none}
 .wheel-pointer{position:absolute;top:-4px;border-left:18px solid transparent;border-right:18px solid transparent;border-top:35px solid #dfff77;filter:drop-shadow(0 3px 5px #111126);z-index:8}
-.wheel-center{width:108px;height:108px;border:9px solid #fff9e1;color:#1d2032;background:#dfff77;box-shadow:0 7px 28px #100f2b66,0 0 0 4px #1d1e35;font-size:1rem;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:900;letter-spacing:.06em}
+.wheel-center{width:108px;height:108px;border:9px solid #fff9e1;color:#1d2032;background:#dfff77;box-shadow:0 7px 28px #100f2b66,0 0 0 4px #1d1e35;font-size:1rem;font-family:"Plus Jakarta Sans Variable",system-ui,sans-serif;font-weight:900;letter-spacing:.06em}
 .wheel-center:hover:not(:disabled){background:#eeffab;box-shadow:0 0 0 4px #18192c,0 8px 30px #dfff7755}
 .wheel-center-icon{color:#17172d;font-size:21px;margin-bottom:0}
 .wheel-wrap.is-abstract .wheel-center{width:110px;height:110px}
-.wheel-label{font-family:"DM Sans",system-ui,sans-serif;font-weight:850;font-size:clamp(.74rem,.92vw,.93rem);letter-spacing:0;color:#242338;text-shadow:none;max-width:85px}
+.wheel-label{font-family:"DM Sans Variable",system-ui,sans-serif;font-weight:850;font-size:clamp(.74rem,.92vw,.93rem);letter-spacing:0;color:#242338;text-shadow:none;max-width:85px}
 .wheel-label:nth-child(odd){color:#fff;text-shadow:0 1px 3px #16162c75}
 .wheel-overlay{bottom:12px;color:#f5eeca;background:#303047;border:1px solid #666078;box-shadow:0 5px 15px #0003;font-size:.69rem}
 .stage-caption{font-size:.74rem;color:#bbb4ca;margin:2px 0 10px}
