@@ -5,15 +5,16 @@ import {LAUNCH_ROUTES} from '../src/lib/site';
 
 describe('GEO: only real, already-index-approved tool facts',()=>{
   it('covers the home, number pillar and all eight approved ranges',()=>{
-    const expected=['/','/random-number-wheel/',...[...APPROVED_GUIDE_RANGES,8,30].map(n=>'/random-number-wheel/1-'+n+'/')];
+    const expected=['/','/random-number-wheel/',...[...APPROVED_GUIDE_RANGES,8,30].map(n=>'/random-number-wheel/1-'+n+'/'),'/de/','/de/ja-nein-generator/','/de/namensrad/'];
     expect([...LAUNCH_GEO_TOOL_PATHS]).toEqual(expected);
     expect(LAUNCH_GEO_TOOL_PATHS.every(path=>LAUNCH_ROUTES.includes(path as typeof LAUNCH_ROUTES[number]))).toBe(true);
     const facts=[
       geoToolFacts('custom'),geoToolFacts('number-wheel'),
-      ...[...APPROVED_GUIDE_RANGES,8,30].map(n=>geoToolFacts('range',n))
+      ...[...APPROVED_GUIDE_RANGES,8,30].map(n=>geoToolFacts('range',n)),
+      geoToolFacts('de-wheel'),geoToolFacts('de-yesno'),geoToolFacts('de-names')
     ];
     expect(facts.map(x=>x.path)).toEqual(expected);
-    expect(new Set(facts.map(x=>x.name)).size).toBe(10);
+    expect(new Set(facts.map(x=>x.name)).size).toBe(13);
     for(const item of facts){
       expect(item.summary.length).toBeGreaterThan(60);
       expect(item.methods.length).toBeGreaterThan(80);
