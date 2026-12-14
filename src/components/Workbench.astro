@@ -106,7 +106,7 @@ const lights=Array.from({length:32},(_,i)=>({x:(50+47.2*Math.sin(i*Math.PI/16)).
           </div>
         </div>
         <div class="field">
-          <label for="excluded-field">Exclude numbers <span style="font-weight:500;color:#9b979b">(optional)</span></label>
+          <label for="excluded-field">Exclude numbers <span style="font-weight:500;color:#626977">(optional)</span></label>
           <input id="excluded-field" data-role="excluded" type="text" placeholder="e.g. 4, 7, 12" autocomplete="off" />
           <p class="field-hint">Separate numbers with commas.</p>
         </div>
@@ -131,7 +131,7 @@ const lights=Array.from({length:32},(_,i)=>({x:(50+47.2*Math.sin(i*Math.PI/16)).
           </select>
         </div>
         <div class="field">
-          <label for="letter-exclude">Leave out letters <span style="font-weight:500;color:#9b979b">(optional)</span></label>
+          <label for="letter-exclude">Leave out letters <span style="font-weight:500;color:#626977">(optional)</span></label>
           <input id="letter-exclude" data-role="letter-exclude" type="text" placeholder="Q, X, Z" inputmode="text" autocomplete="off" maxlength="180"/>
           <p class="field-hint">Comma-separated or typed together. No unavailable letters can be drawn.</p>
         </div>
@@ -173,7 +173,7 @@ const lights=Array.from({length:32},(_,i)=>({x:(50+47.2*Math.sin(i*Math.PI/16)).
         </div>
         <div class="word-custom-controls" data-role="word-custom-controls" hidden>
           <div class="field">
-            <label for="word-custom">Your custom word list <span style="font-weight:500;color:#9b979b">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
+            <label for="word-custom">Your custom word list <span style="font-weight:500;color:#626977">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
             <textarea id="word-custom" data-role="word-custom" spellcheck="false" rows="6">Sunshine
 Adventure
 Kindness
@@ -186,7 +186,7 @@ Harmony</textarea>
             <button type="button" class="secondary shuffle-action" data-action="shuffle">⤨ Shuffle custom list</button>
           </div>
           <div class="field">
-            <label for="word-file">Import a list <span style="font-weight:500;color:#9b979b">(TXT or CSV)</span></label>
+            <label for="word-file">Import a list <span style="font-weight:500;color:#626977">(TXT or CSV)</span></label>
             <input id="word-file" type="file" data-role="file" accept=".txt,.csv,text/plain,text/csv"/>
             <label class="field-hint csv-header-option"><input type="checkbox" data-role="csv-has-header"/> {tr("CSV first row is a header (for example, Name)","Erste CSV-Zeile ist eine Überschrift (z. B. Name)")}</label>
           </div>
@@ -225,7 +225,7 @@ Harmony</textarea>
       <>
         <div class="field">
           <div class="sidebar-label">{tr("02 — THE CHOICES","02 — EINTRÄGE")}</div>
-          <label for="entries-field">{tr("Entries",nameWheel?"Namen":"Einträge")} <span style="font-weight:500;color:#9b979b">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
+          <label for="entries-field">{tr("Entries",nameWheel?"Namen":"Einträge")} <span style="font-weight:500;color:#626977">{tr("(one per line)","(ein Eintrag pro Zeile)")}</span></label>
           <textarea id="entries-field" data-role="entries" spellcheck="false">{de?"Anna\nBen\nClara\nDavid\nEmma\nFelix":"Alex\nJordan\nTaylor\nMorgan\nCasey\nSam"}</textarea>
           <p class="field-hint">{tr("Give extra weight with","Erhöhe das Gewicht mit")} <strong>| 3</strong> {tr("after a choice.","hinter einem Eintrag.")}</p>
         </div>
@@ -236,7 +236,7 @@ Harmony</textarea>
           <button type="button" class="secondary shuffle-action" data-action="shuffle">{tr("⤨ Shuffle entries","⤨ Einträge mischen")}</button>
         </div>
         <div class="field">
-          <label for="csv-field">{tr("Import your list","Liste importieren")} <span style="font-weight:500;color:#9b979b">(optional)</span></label>
+          <label for="csv-field">{tr("Import your list","Liste importieren")} <span style="font-weight:500;color:#626977">(optional)</span></label>
           <input id="csv-field" type="file" data-role="file" accept=".txt,.csv,text/plain,text/csv"/>
           <label class="field-hint csv-header-option"><input type="checkbox" data-role="csv-has-header"/> {tr("CSV first row is a header (for example, Name)","Erste CSV-Zeile ist eine Überschrift (z. B. Name)")}</label>
         </div>
