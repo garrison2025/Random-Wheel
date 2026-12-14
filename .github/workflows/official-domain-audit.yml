@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Wait for the exact commit on numberspinner.com
@@ -40,12 +40,13 @@ jobs:
         run: |
           if [ -f tests/seo-baseline.live.json ] && [ -f qa-seo-drift/seo-live.json ]; then
             python3 tools/seo_drift.py --baseline tests/seo-baseline.live.json --current qa-seo-drift/seo-live.json --output qa-seo-drift/seo-drift.json || echo '::warning::SEO drift comparison unavailable'
+            if [ -f qa-seo-drift/seo-drift.json ]; then cat qa-seo-drift/seo-drift.json; fi
           else
             echo 'SEO drift NOT_RUN: no accepted baseline or current evidence'
           fi
       - name: Archive pass/fail details for review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: official-domain-audit-report
           path: |
